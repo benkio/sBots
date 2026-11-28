@@ -7,6 +7,7 @@ import org.llm4s.reliability.ReliabilityMetrics
 import org.log4s.getLogger
 
 import scala.concurrent.duration.FiniteDuration
+import scala.util.Try
 
 /** llm4s' [[MetricsCollector]] as `[stats] type=llm` log lines, so the same Loki pipeline as the other stats works.
   *
@@ -18,14 +19,18 @@ final class LogMetricsCollector(emit: String => Unit) extends MetricsCollector {
 
   import LogMetricsCollector.*
 
+  /** A broken metrics sink must never fail the LLM request that produced the measurement. */
+  private def safeEmit(line: String): Unit =
+    Try(emit(line)).getOrElse(())
+
   override def observeRequest(provider: String, model: String, outcome: Outcome, latency: FiniteDuration): Unit =
-    emit(
+    safeEmit(
       s"[stats] type=llm event=request provider=${label(provider)} model=${label(model)} " +
         s"outcome=${outcomeLabel(outcome)} latency_ms=${latency.toMillis}"
     )
 
   override def addTokens(provider: String, model: String, inputTokens: Long, outputTokens: Long): Unit =
-    emit(
+    safeEmit(
       s"[stats] type=llm event=tokens provider=${label(provider)} model=${label(model)} " +
         s"input_tokens=$inputTokens output_tokens=$outputTokens"
     )
@@ -53,7 +58,7 @@ final class LogMetricsCollector(emit: String => Unit) extends MetricsCollector {
 
   /** Invalid measurements are dropped rather than emitted as a successful-looking zero. */
   private def emitNumber(value: Double)(line: String => String): Unit =
-    if java.lang.Double.isFinite(value) then emit(line(number(value)))
+    if java.lang.Double.isFinite(value) then safeEmit(line(number(value)))
 }
 
 object LogMetricsCollector {

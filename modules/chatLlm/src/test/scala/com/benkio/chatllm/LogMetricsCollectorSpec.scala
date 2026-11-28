@@ -70,6 +70,49 @@ class LogMetricsCollectorSpec extends FunSuite {
     assertEquals(lines.toList, Nil)
   }
 
+  test("timer and gauge metrics keep their lines after emission hardening") {
+    val (metrics, lines) = collector()
+    val timer            = Metric.timer("llm4s.timer", "Timer", Seq(10.millis), "provider")
+    val gauge            = Metric.gauge("llm4s.gauge", "Gauge", "provider")
+
+    metrics.observe(timer, Seq("primary"), 1.second)
+    metrics.set(gauge, Seq("primary"), 3d)
+
+    assertEquals(
+      lines.toList,
+      List(
+        "[stats] type=llm event=timer metric=llm4s.timer provider=primary seconds=1",
+        "[stats] type=llm event=gauge metric=llm4s.gauge provider=primary value=3"
+      )
+    )
+  }
+
+  test("NonFatal sink failures never escape a metric entrypoint") {
+    val metrics = LogMetricsCollector(_ => throw new RuntimeException("sink down"))
+    val retries = Metric.counter("llm4s.retries", "Retries", "provider")
+    val timer   = Metric.timer("llm4s.timer", "Timer", Seq(10.millis), "provider")
+    val gauge   = Metric.gauge("llm4s.gauge", "Gauge", "provider")
+
+    metrics.observeRequest("primary", "model", Outcome.Success, 1.millis)
+    metrics.addTokens("primary", "model", 1L, 2L)
+    metrics.recordCost("primary", "model", 0.1d)
+    metrics.increment(retries, Seq("primary"))
+    metrics.observe(timer, Seq("primary"), 1.millis)
+    metrics.set(gauge, Seq("primary"), 3d)
+  }
+
+  test("fatal sink exceptions are not suppressed") {
+    val fatal   = new InterruptedException("fatal sink")
+    val metrics = LogMetricsCollector(_ => throw fatal)
+
+    val thrown =
+      try {
+        metrics.observeRequest("primary", "model", Outcome.Success, 1.millis)
+        null
+      } catch { case t: InterruptedException => t }
+    assert(thrown eq fatal)
+  }
+
   test("label values are sanitised, so no message content can be injected into a stats line") {
     val (metrics, lines) = collector()
     val secret           = "the user's private prompt\nsecond line"

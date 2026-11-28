@@ -65,7 +65,7 @@ every `ReliableClient` one llm4s metrics collector. It logs at `info`, in the sa
 | Event | Line |
 |---|---|
 | Provider call | `[stats] type=llm event=request provider=<name> model=<name> outcome=<success\|error_type> latency_ms=<n>` |
-| Reliability counter | `[stats] type=llm event=counter metric=<llm4s.retries\|llm4s.circuit.breaker.transitions\|llm4s.errors> <labels> count=<n>` |
+| Reliability counter | `[stats] type=llm event=counter metric=<llm4s.retries\|llm4s.circuit.breaker.transitions\|llm4s.reliability.errors> <labels> count=<n>` |
 | Tokens / cost | `[stats] type=llm event=tokens provider=<name> model=<name> input_tokens=<n> output_tokens=<n>` and `event=cost ... cost_usd=<n>` |
 | Generic llm4s metrics | `[stats] type=llm event=timer metric=<name> <labels> seconds=<n>` and `event=gauge metric=<name> <labels> value=<n>` |
 
