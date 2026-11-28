@@ -2,6 +2,7 @@ package com.benkio.chatcore
 
 import cats.effect.Async
 import cats.syntax.all.*
+import cats.Applicative
 import com.benkio.chatcore.model.reply.EffectfulReply
 import com.benkio.chatcore.model.reply.PlainReply
 import com.benkio.chatcore.model.reply.Reply
@@ -29,6 +30,10 @@ private[chatcore] trait EngineDelivery[F[_]] {
   def deliver(replyValue: ReplyValue, msg: Message, replyToMessage: Boolean)(using
       platform: PlatformAdapter[F]
   ): F[Unit]
+
+  /** Shows the platform typing action while a reply is computed; platforms without one do nothing. */
+  def sendTyping(msg: Message)(using platform: PlatformAdapter[F], applicative: Applicative[F]): F[Unit] =
+    platform.sendTyping(msg)
 }
 
 /** The [[EngineDelivery]] on top of the DB (the media to adapt) and the text mode paging. */

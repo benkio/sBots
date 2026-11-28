@@ -114,6 +114,17 @@ rule LlmEntryPointAsksProvider {
     ensures: LlmProviderAsked(request)
 }
 
+-- #1618: immediately before asking the provider, the engine calls the platform typing action. Telegram shows the typing
+-- chat action; Discord and IRC inherit the no-op, so no unsupported event is emitted and the reactive reply path is
+-- unchanged. A typing failure is logged by exception class and never stops the one-shot reply.
+rule LlmTypingBeforeProviderAsked {
+    when: LlmEntryPointReached(request)
+    requires: request.outcome = handled
+    ensures:
+        TypingRequested(request)
+        LlmProviderAsked(request)
+}
+
 -- The provider answers with plain text, not a JSON envelope. Non-blank text is delivered as the LLM reply.
 rule LlmEntryPointDeliversPlainText {
     when: LlmProviderAnswered(request, text)
@@ -181,6 +192,7 @@ surface LlmEntryPointSurface {
 
     provides:
         LlmEntryPointReached(request)
+        TypingRequested(request)
         LlmProviderAsked(request)
         LlmProviderAnswered(request, text)
         LlmReplyDelivered(request, text)

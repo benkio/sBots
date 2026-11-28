@@ -47,6 +47,41 @@ class BotEngineLlmSpec extends CatsEffectSuite with BotEngineFixtures {
     }
   }
 
+  test("typing is requested before the LLM is asked") {
+    for {
+      adapter     <- FakePlatformAdapter(capabilities = slashCommands)
+      typingAtAsk <- Ref.of[IO, List[Int]](List.empty)
+      llm = new LlmEngine[IO] {
+        override def reply(msg: Message): IO[Option[Text]] =
+          adapter.typings.get.flatMap { count =>
+            typingAtAsk.update(_ :+ count).as(Some(Text("llm answer")))
+          }
+      }
+      engine = engineWith(llmEngine = Some(llm), llmSettings = llmOn)
+      _                <- engine.onMessage(message("something else"))(using adapter)
+      typings          <- adapter.typings.get
+      askedAfterTyping <- typingAtAsk.get
+    } yield {
+      assertEquals(typings, 1)
+      assertEquals(askedAfterTyping, List(1))
+    }
+  }
+
+  test("no typing is requested when the LLM is not reached") {
+    for {
+      adapter      <- FakePlatformAdapter(capabilities = slashCommands)
+      (llm, asked) <- recordingLlm(Some(Text("llm answer")))
+      engine = engineWith(llmEngine = Some(llm))
+      _       <- engine.onMessage(message("ciao"))(using adapter)
+      _       <- engine.onMessage(message("something else"))(using adapter)
+      typings <- adapter.typings.get
+      askedOn <- asked.get
+    } yield {
+      assertEquals(typings, 0)
+      assertEquals(askedOn, List.empty)
+    }
+  }
+
   test("the last interaction is logged after the LLM reply, and not when the LLM has nothing to say") {
     def postComputedAfter(answer: Option[Text]): IO[Int] = for {
       (llm, _)     <- recordingLlm(answer)

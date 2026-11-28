@@ -147,7 +147,12 @@ class BotEngine[F[_]: Async: LogWriter](
   private def llmReply(msg: Message, outcome: Outcome)(using platform: PlatformAdapter[F]): F[Outcome] =
     LlmMessageFiltering
       .guard[F](dbLayer, sBotConfig.sBotInfo)(msg, outcome)
-      .ifM(llm.reply(msg), Option.empty[Text].pure[F])
+      .ifM(
+        delivery
+          .sendTyping(msg)
+          *> llm.reply(msg),
+        Option.empty[Text].pure[F]
+      )
       .handleErrorWith(error => LogWriter.error(s"[LlmEngine] The LLM failed, no reply: ${error.getMessage}").as(None))
       .flatMap(
         _.fold(outcome.pure[F])(text =>

@@ -68,6 +68,12 @@ class DiscordPlatformAdapterSpec extends CatsEffectSuite {
       .flatMap(started => adapter(IO.never, started.set(true)).run >> started.get.map(assert(_)))
   }
 
+  test("typing support is a no-op that does not touch the connection") {
+    // The api deferred is never completed: a typing call reaching the API would time out.
+    Deferred[IO, DiscordApi[IO]]
+      .flatMap(api => adapter(api.get).sendTyping(message).timeout(100.millis))
+  }
+
   test("a reply waits for the connection, then it is sent to the channel as a reply to the message") {
     for {
       sent    <- Ref.of[IO, List[String]](List.empty)
