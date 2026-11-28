@@ -4,6 +4,7 @@ import cats.syntax.either.*
 import org.llm4s.llmconnect.model.*
 import org.llm4s.llmconnect.model.Conversation
 import org.llm4s.llmconnect.LLMClient
+import org.llm4s.metrics.MetricsCollector
 import org.llm4s.reliability.ReliabilityConfig
 import org.llm4s.reliability.ReliableClient
 
@@ -13,12 +14,20 @@ final case class LlmCallFailed(conversation: Conversation, message: String)
 /** The default provider and the other configured ones, each retried on its own: a fallback is asked only when the
   * previous one still fails.
   */
-final class LlmFallbackClients(primary: LLMClient, fallbacks: List[LLMClient], config: ReliabilityConfig) {
+final class LlmFallbackClients(
+    primary: LLMClient,
+    fallbacks: List[LLMClient],
+    config: ReliabilityConfig,
+    metrics: MetricsCollector
+) {
   // Build these once and keep them: each circuit breaker counts failures across calls.
-  private val first  = "primary" -> ReliableClient(primary, "primary", config)
+  private def reliable(client: LLMClient, name: String): ReliableClient =
+    ReliableClient(client, name, config).withMetrics(metrics)
+
+  private val first  = "primary" -> reliable(primary, "primary")
   private val others = fallbacks.zipWithIndex.map { (client, index) =>
     val name = s"fallback-$index"
-    name -> ReliableClient(client, name, config)
+    name -> reliable(client, name)
   }
 
   def ask(conversation: Conversation): Either[LlmCallFailed, Completion] = {

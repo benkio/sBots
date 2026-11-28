@@ -270,6 +270,15 @@ fallbacks keep their order, the replies stay one-shot, and a failed provider is 
 backoff. The rate limit is a local cap per provider client, not a shared quota across bots or processes; when it is
 enabled, ~requests-per-minute~ must be at least 1, and ~burst-capacity~ must be at least 1 in any case.
 
+*** Observability configuration (#1617)
+
+The ~llm4s.metrics.enabled~ switch (default ~true~, ~LLM_METRICS_ENABLED~ override) gives every provider client and
+reliable wrapper one llm4s metrics collector. Provider latency, outcome, retries and circuit-breaker transitions are
+logged as ~[stats] type=llm~ lines with only metric labels: no prompt, completion or chat message is captured. Tracing
+is ~noop~ by default, so provider clients are not wrapped; ~TRACING_MODE~ opts into a backend by wrapping each client,
+and an unknown backend aborts startup. Console content capture is forced off. The lines and the dashboard panels are
+described in [[file:docs/monitoring.md][docs/monitoring.md]].
+
 ** Operations
 
   Runbook of the production VM. The directory is the repository variable ~DEPLOY_DIR~ (the user is ~DEPLOY_USER~,

@@ -21,6 +21,7 @@ object Dependencies {
     val http4s            = "org.http4s"
     val kittehIrc         = "org.kitteh.irc"
     val laserdisc         = "io.laserdisc"
+    val log4s             = "org.log4s"
     val loki4j            = "com.github.loki4j"
     val logstashLogback   = "net.logstash.logback"
     val llm4s             = "org.llm4s"
@@ -31,6 +32,7 @@ object Dependencies {
     val scalacheck        = "org.scalacheck"
     val scalameta         = "org.scalameta"
     val scalatest         = "org.scalatest"
+    val slf4j             = "org.slf4j"
     val testcontainers    = "org.testcontainers"
     val testScope         = "test"
     val timepit           = "eu.timepit"
@@ -64,6 +66,7 @@ object Dependencies {
     val kitteh                = "9.0.0"
     val laminar               = "17.2.1"
     val llm4s                 = "1.0.0"
+    val log4s                 = "1.10.0"
     val logEffects            = "0.20.0"
     val logbackClassic        = "1.6.8"
     val logbackLogstash       = "9.0"
@@ -80,6 +83,7 @@ object Dependencies {
     val scalajsDom            = "2.8.1"
     val scalatest             = "3.2.16"
     val shapeless             = "2.3.10"
+    val slf4j                 = "2.0.17"
     val sqlite                = "3.41.2.1"
     val telegramiumVersion    = "11.1005.0"
     val testcontainers        = "2.0.5"
@@ -127,6 +131,7 @@ object Dependencies {
     val kitteh                = groups.kittehIrc         % "client-lib"                  % versions.kitteh
     val llm4sCore             = groups.llm4s            %% "llm4s-core"                  % versions.llm4s
     val llm4sCatsEffect       = groups.llm4s            %% "llm4s-effect"                % versions.llm4s
+    val log4s                 = groups.log4s            %% "log4s"                       % versions.log4s
     val llm4sGemini           = groups.llm4s            %% "llm4s-gemini"                % versions.llm4s % Runtime
     val llm4sOpenAICompatible = groups.llm4s            %% "llm4s-openai-compatible"     % versions.llm4s % Runtime
     val logEffectsCore        = groups.laserdisc        %% "log-effect-core"             % versions.logEffects
@@ -149,6 +154,7 @@ object Dependencies {
     val scalacheckEffectMunit = groups.typelevel  %% "scalacheck-effect-munit" % versions.scalacheckEffectMunit % Test
     val scalacheckGenRegexp   = groups.wolfendale %% "scalacheck-gen-regexp"   % versions.scalacheckGenRegexp   % Test
     val scalatest       = groups.scalatest     %% "scalatest"        % versions.scalatest % groups.testScope
+    val slf4jApi        = groups.slf4j          % "slf4j-api"        % versions.slf4j
     val sqlite          = groups.xerial         % "sqlite-jdbc"      % versions.sqlite
     val telegramiumCore = groups.apimorphism   %% "telegramium-core" % versions.telegramiumVersion
     val telegramiumHigh = groups.apimorphism   %% "telegramium-high" % versions.telegramiumVersion
@@ -268,7 +274,9 @@ object Dependencies {
         libs.catsFree,
         libs.doobieCore,
         libs.doobieFree,
+        libs.log4s,
         libs.pureConfigCore,
+        libs.slf4jApi,
         libs.sqlite % groups.testScope,
         libs.typesafeConfig
       )

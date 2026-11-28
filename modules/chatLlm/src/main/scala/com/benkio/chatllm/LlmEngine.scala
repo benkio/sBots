@@ -29,10 +29,11 @@ object LlmEngine {
       _           <- Resource.eval(log.info("[LlmEngine] llm4s startup wiring Started"))
       settings    <- Resource.eval(LlmLoader.loadSettings[F](config))
       reliability <- Resource.eval(LlmReliabilitySettings.load[F](config))
+      metrics     <- Resource.eval(LlmMetricsSettings.load[F](config))
       http        <- Resource.make(
         Async[F].delay(Llm4sHttpClient.create(HttpClientOptions.default))
       )(http => Async[F].delay(http.close()))
-      llmClients   <- LlmLoader.loadClients[F](settings, http, reliability)
+      llmClients   <- LlmLoader.loadClients[F](settings, http, reliability, metrics)
       systemPrompt <- Resource.eval(SystemPrompt.load[F])
       responder = LlmResponder[F](llmClients, systemPrompt)
       _ <- Resource.eval(log.info("[LlmEngine] llm4s startup wiring ready"))
