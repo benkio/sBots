@@ -1,10 +1,10 @@
 package com.benkio.chatllm
 
-import org.log4s.getLogger
 import org.llm4s.metrics.Metric
 import org.llm4s.metrics.MetricsCollector
 import org.llm4s.metrics.Outcome
 import org.llm4s.reliability.ReliabilityMetrics
+import org.log4s.getLogger
 
 import scala.concurrent.duration.FiniteDuration
 
@@ -31,22 +31,29 @@ final class LogMetricsCollector(emit: String => Unit) extends MetricsCollector {
     )
 
   override def recordCost(provider: String, model: String, costUsd: Double): Unit =
-    emit(
+    emitNumber(costUsd) { value =>
       s"[stats] type=llm event=cost provider=${label(provider)} model=${label(model)} " +
-        s"cost_usd=${number(costUsd)}"
-    )
+        s"cost_usd=$value"
+    }
 
   override def increment(metric: Metric.Counter, labelValues: Seq[String], amount: Double): Unit =
-    emit(s"[stats] type=llm event=counter metric=${label(metric.name)} ${labels(metric, labelValues)} count=${number(amount)}")
+    emitNumber(amount) { value =>
+      s"[stats] type=llm event=counter metric=${label(metric.name)} ${labels(metric, labelValues)} count=$value"
+    }
 
   override def observe(metric: Metric.Timer, labelValues: Seq[String], duration: FiniteDuration): Unit =
-    emit(
-      s"[stats] type=llm event=timer metric=${label(metric.name)} ${labels(metric, labelValues)} " +
-        s"seconds=${number(duration.toUnit(java.util.concurrent.TimeUnit.SECONDS))}"
-    )
+    emitNumber(duration.toUnit(java.util.concurrent.TimeUnit.SECONDS)) { value =>
+      s"[stats] type=llm event=timer metric=${label(metric.name)} ${labels(metric, labelValues)} seconds=$value"
+    }
 
   override def set(metric: Metric.Gauge, labelValues: Seq[String], value: Double): Unit =
-    emit(s"[stats] type=llm event=gauge metric=${label(metric.name)} ${labels(metric, labelValues)} value=${number(value)}")
+    emitNumber(value) { numberValue =>
+      s"[stats] type=llm event=gauge metric=${label(metric.name)} ${labels(metric, labelValues)} value=$numberValue"
+    }
+
+  /** Invalid measurements are dropped rather than emitted as a successful-looking zero. */
+  private def emitNumber(value: Double)(line: String => String): Unit =
+    if java.lang.Double.isFinite(value) then emit(line(number(value)))
 }
 
 object LogMetricsCollector {
@@ -73,7 +80,6 @@ object LogMetricsCollector {
   }
 
   private def number(value: Double): String =
-    if !java.lang.Double.isFinite(value) then "0"
-    else if value == math.floor(value) && math.abs(value) <= Long.MaxValue then java.lang.Long.toString(value.toLong)
+    if value == math.floor(value) && math.abs(value) <= Long.MaxValue then java.lang.Long.toString(value.toLong)
     else java.lang.Double.toString(value)
 }

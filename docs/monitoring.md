@@ -73,7 +73,9 @@ every `ReliableClient` one llm4s metrics collector. It logs at `info`, in the sa
 transitions carry the `state` label (`closed`, `open`, `half-open`). Set `llm4s.metrics.enabled = false` to get the
 llm4s noop collector instead. No prompt, completion or chat message reaches these lines: the collector only sees
 provider, model and metric labels, and every label value is sanitised and bounded. Likewise `llm4s.tracing.mode` is
-`noop` by default (`TRACING_MODE` is the opt-in override) and console content capture stays `false`.
+`noop` by default, which leaves provider clients unwrapped. `TRACING_MODE` opts into a backend by wrapping each client
+with the llm4s tracing decorator; an unknown backend aborts startup. Console content capture is forced to `false` even
+if an operator config tries to enable it.
 
 New dashboard panels, in the "LLM providers" row:
 

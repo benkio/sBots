@@ -275,8 +275,9 @@ enabled, ~requests-per-minute~ must be at least 1, and ~burst-capacity~ must be 
 The ~llm4s.metrics.enabled~ switch (default ~true~, ~LLM_METRICS_ENABLED~ override) gives every provider client and
 reliable wrapper one llm4s metrics collector. Provider latency, outcome, retries and circuit-breaker transitions are
 logged as ~[stats] type=llm~ lines with only metric labels: no prompt, completion or chat message is captured. Tracing
-is ~noop~ by default (~TRACING_MODE~ opts into a backend) and console content capture stays off. The lines and the
-dashboard panels are described in [[file:docs/monitoring.md][docs/monitoring.md]].
+is ~noop~ by default, so provider clients are not wrapped; ~TRACING_MODE~ opts into a backend by wrapping each client,
+and an unknown backend aborts startup. Console content capture is forced off. The lines and the dashboard panels are
+described in [[file:docs/monitoring.md][docs/monitoring.md]].
 
 ** Operations
 

@@ -44,7 +44,7 @@ config {
     -- #1617: one llm4s metrics collector is shared by every provider client and reliable wrapper. It writes
     -- [stats] type=llm lines (latency, outcome, retries, circuit-breaker state) and never observes chat messages.
     metrics_enabled: Boolean = true              -- LLM_METRICS_ENABLED; false selects the llm4s noop collector
-    tracing_mode: String = "noop"                -- TRACING_MODE opt-in; console content capture stays false
+    tracing_mode: String = "noop"                -- TRACING_MODE wraps clients; unknown modes abort startup; console capture forced false
 }
 
 ------------------------------------------------------------
@@ -146,7 +146,8 @@ rule LlmEntryPointFailureIsSwallowed {
 -- #1617: with metrics_enabled the client and its reliable wrapper record provider latency, outcome, retries and
 -- circuit-breaker transitions through llm4s, which the app writes as [stats] type=llm lines for the dashboard. The
 -- labels are provider, model, outcome, error type and circuit state: no persona, prompt, completion or chat message is
--- captured in metrics, logs or traces by default.
+-- captured in metrics, logs or traces by default. A non-noop tracing_mode wraps the provider clients with llm4s
+-- tracing; noop leaves them alone, an unknown backend fails loading, and console capture of content is forced off.
 
 ------------------------------------------------------------
 -- Actor Declarations

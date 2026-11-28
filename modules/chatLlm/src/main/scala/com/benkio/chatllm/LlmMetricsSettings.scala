@@ -11,11 +11,10 @@ import pureconfig.ConfigSource
 
 /** The llm4s observability switch, read from `llm4s.metrics` in the application configuration.
   *
-  * Enabled, the clients built by [[LlmLoader]] and wrapped by [[LlmFallbackClients]] share a
-  * [[LogMetricsCollector]]: llm4s records provider latency, outcome, retries and circuit-breaker transitions through
-  * llm4s' [[MetricsCollector]] interface. Only provider, model, outcome and metric labels are ever written: prompts,
-  * completions and chat messages never reach the collector. Disabled, both wiring points get
-  * [[MetricsCollector.noop]].
+  * Enabled, the clients built by [[LlmLoader]] and wrapped by [[LlmFallbackClients]] share a [[LogMetricsCollector]]:
+  * llm4s records provider latency, outcome, retries and circuit-breaker transitions through llm4s' [[MetricsCollector]]
+  * interface. Only provider, model, outcome and metric labels are ever written: prompts, completions and chat messages
+  * never reach the collector. Disabled, both wiring points get [[MetricsCollector.noop]].
   */
 final case class LlmMetricsSettings(enabled: Boolean) derives ConfigReader
 

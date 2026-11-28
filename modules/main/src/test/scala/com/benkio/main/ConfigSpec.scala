@@ -13,6 +13,7 @@ import com.typesafe.config.ConfigFactory
 import munit.CatsEffectSuite
 import org.llm4s.reliability.CircuitBreakerConfig
 import org.llm4s.reliability.RateLimitConfig
+import org.llm4s.trace.TracingMode
 
 import scala.concurrent.duration.*
 
@@ -89,6 +90,12 @@ class ConfigSpec extends CatsEffectSuite {
     val config = ConfigFactory.load()
     assertEquals(config.getString("llm4s.tracing.mode"), "noop")
     assertEquals(config.getBoolean("llm4s.tracing.console.captureContent"), false)
+  }
+
+  test("LlmLoader resolves the deployed tracing configuration to the noop backend") {
+    LlmLoader.loadSettings[IO]().map { settings =>
+      assertEquals(settings.tracing().map(_.mode), Right(TracingMode.NoOp))
+    }
   }
 
   /** An llm4s config with a single provider, to keep the loading tests independent of the environment. */

@@ -30,8 +30,8 @@ class LogMetricsCollectorSpec extends FunSuite {
 
   test("retries and circuit breaker transitions keep the llm4s metric and label names") {
     val (metrics, lines) = collector()
-    val retries = Metric.counter("llm4s.retries", "Total number of retry attempts", "provider")
-    val transitions =
+    val retries          = Metric.counter("llm4s.retries", "Total number of retry attempts", "provider")
+    val transitions      =
       Metric.counter("llm4s.circuit.breaker.transitions", "State transitions", "provider", "state")
 
     metrics.increment(retries, Seq("primary"))
@@ -59,9 +59,20 @@ class LogMetricsCollectorSpec extends FunSuite {
     )
   }
 
+  test("non-finite measurements are dropped instead of becoming a successful-looking zero") {
+    val (metrics, lines) = collector()
+    val gauge            = Metric.gauge("llm4s.gauge", "Gauge", "provider")
+
+    metrics.recordCost("primary", "a-model", Double.NaN)
+    metrics.increment(Metric.counter("llm4s.retries", "Retries", "provider"), Seq("primary"), Double.NaN)
+    metrics.set(gauge, Seq("primary"), Double.PositiveInfinity)
+
+    assertEquals(lines.toList, Nil)
+  }
+
   test("label values are sanitised, so no message content can be injected into a stats line") {
     val (metrics, lines) = collector()
-    val secret = "the user's private prompt\nsecond line"
+    val secret           = "the user's private prompt\nsecond line"
     metrics.observeRequest(secret, "model\"with spaces", Outcome.Success, 1.millis)
     val line = lines.head
     assert(!line.contains(secret), line)
