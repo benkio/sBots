@@ -16,6 +16,7 @@ import org.llm4s.http.Llm4sHttpClient
 import org.llm4s.llmconnect.LLMClient
 import org.llm4s.llmconnect.LLMConnect
 import org.llm4s.llmconnect.LlmClientOptions
+import org.llm4s.metrics.MetricsCollector
 import org.llm4s.reliability.ReliabilityConfig
 import org.llm4s.types.ProviderModelTypes.ProviderName
 
@@ -39,7 +40,8 @@ object LlmLoader {
   private[chatllm] def loadClients[F[_]: Async](
       settings: Llm4sSettings,
       http: Llm4sHttpClient,
-      reliability: ReliabilityConfig
+      reliability: ReliabilityConfig,
+      metrics: MetricsCollector
   )(using
       log: LogWriter[F]
   ): Resource[F, LlmFallbackClients] =
@@ -57,23 +59,27 @@ object LlmLoader {
         Async[F].fromEither(settings.defaultProviderName().leftMap(LLMLoadingError.fromLLMError(_)))
       )
       _                     <- Resource.eval(log.info("[LlmLoader] 🚀 Loading clients"))
-      defaultProviderClient <- loadClient[F](settings = settings, http = http)
+      defaultProviderClient <- loadClient[F](settings = settings, http = http, metrics = metrics)
       clients               <- providers.traverse { providerName =>
         if providerName == defaultProvider then Resource.pure(Option.empty[LLMClient])
         else
-          LlmLoader.loadClient[F](settings = settings, http = http, providerName = Some(providerName)).map(Some(_))
+          LlmLoader
+            .loadClient[F](settings = settings, http = http, metrics = metrics, providerName = Some(providerName))
+            .map(Some(_))
       }
       _ <- Resource.eval(log.info("[LlmLoader] 🏁 Loading clients"))
     } yield LlmFallbackClients(
       primary = defaultProviderClient,
       fallbacks = clients.flatten,
-      config = reliability
+      config = reliability,
+      metrics = metrics
     )
 
   /** Acquires one configured provider client. The caller owns the client for the lifetime of the returned Resource. */
   def loadClient[F[_]: Async](
       settings: Llm4sSettings,
       http: Llm4sHttpClient,
+      metrics: MetricsCollector,
       providerName: Option[ProviderName] = None
   )(using
       log: LogWriter[F]
@@ -84,10 +90,11 @@ object LlmLoader {
           for {
             config   <- providerName.fold(settings.defaultProvider())(settings.provider(_))
             registry <- settings.modelRegistryService()
-            client   <- LLMConnect.getClient(config, LlmClientOptions.default.withHttpClient(http))(using
-              registry,
-              org.llm4s.llmconnect.spi.ProviderRegistry.default
-            )
+            client   <- LLMConnect
+              .getClient(config, LlmClientOptions.default.withMetrics(metrics).withHttpClient(http))(using
+                registry,
+                org.llm4s.llmconnect.spi.ProviderRegistry.default
+              )
           } yield client
         }
       ) {

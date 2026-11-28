@@ -6,6 +6,7 @@ import com.benkio.chatcore.Logger.logWriter
 import com.benkio.chatllm.LLMLoadingError
 import com.benkio.chatllm.LlmEngine
 import com.benkio.chatllm.LlmLoader
+import com.benkio.chatllm.LlmMetricsSettings
 import com.benkio.chatllm.LlmReliabilitySettings
 import com.typesafe.config.Config as TypesafeConfig
 import com.typesafe.config.ConfigFactory
@@ -78,6 +79,18 @@ class ConfigSpec extends CatsEffectSuite {
     }
   }
 
+  test("LlmMetricsSettings.load enables the stats collector from application.conf") {
+    LlmMetricsSettings.load[IO]().map { collector =>
+      assert(collector.isInstanceOf[com.benkio.chatllm.LogMetricsCollector])
+    }
+  }
+
+  test("llm4s tracing is noop by default and never captures message content") {
+    val config = ConfigFactory.load()
+    assertEquals(config.getString("llm4s.tracing.mode"), "noop")
+    assertEquals(config.getBoolean("llm4s.tracing.console.captureContent"), false)
+  }
+
   /** An llm4s config with a single provider, to keep the loading tests independent of the environment. */
   private def llmConfig(
       defaultProvider: String,
@@ -87,6 +100,7 @@ class ConfigSpec extends CatsEffectSuite {
     ConfigFactory.parseString(
       s"""llm4s {
          |  defaultProvider = "$defaultProvider"
+         |  metrics { enabled = true }
          |  reliability {
          |    enabled = true
          |    deadline = 10s

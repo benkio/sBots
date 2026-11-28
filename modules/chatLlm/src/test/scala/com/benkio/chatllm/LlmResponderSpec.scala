@@ -16,6 +16,7 @@ import org.llm4s.llmconnect.model.Conversation
 import org.llm4s.llmconnect.model.StreamedChunk
 import org.llm4s.llmconnect.model.SystemMessage
 import org.llm4s.llmconnect.LLMClient
+import org.llm4s.metrics.MetricsCollector
 import org.llm4s.reliability.ReliabilityConfig
 import org.llm4s.reliability.RetryPolicy
 import org.llm4s.types.ProviderModelTypes.ModelName
@@ -62,7 +63,7 @@ class LlmResponderSpec extends CatsEffectSuite {
   }
 
   private def responder(client: RecordingClient): LlmResponder[IO] =
-    LlmResponder[IO](LlmFallbackClients(client, Nil, config), systemPrompt)
+    LlmResponder[IO](LlmFallbackClients(client, Nil, config, MetricsCollector.noop), systemPrompt)
 
   test("the provider gets one system message with the rendered prompt and no development instruction") {
     val client = new RecordingClient("ciao")

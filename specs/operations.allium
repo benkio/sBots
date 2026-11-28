@@ -143,7 +143,8 @@ rule AppStops {
     ensures: app.status = stopped
 }
 
--- the Grafana dashboard depends on the stats keys, they must stay stable
+-- the Grafana dashboard depends on the stats keys, they must stay stable; the LLM provider lines are separate
+-- [stats] type=llm lines emitted by chatLlm under llm.allium, not message lines
 rule UsageStatsLine {
     -- one line for every outcome (reactive-replied, unreplied, duplicate, timeout, failed, llm-replied)
     when: request: core/Request.outcome != null

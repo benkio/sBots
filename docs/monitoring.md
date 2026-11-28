@@ -57,9 +57,37 @@ backticks for the regexp in the Grafana editor, so the backslashes are not escap
 | CPU usage (%) | ``max_over_time({app="sbots"} \|= "[stats] type=system" \| regexp `cpu_usage_pct=(?P<c>-?\d+)` \| unwrap c [$__interval])`` |
 | Media errors | ``sum(count_over_time({app="sbots", level=~"ERROR\|WARN"} \|~ "(?i)media" [$__interval]))`` (approximate: it matches the log lines that mention media) |
 
+## LLM provider stats (#1617)
+
+`llm4s.metrics.enabled` (default `true`, override `LLM_METRICS_ENABLED`) gives every configured provider client and
+every `ReliableClient` one llm4s metrics collector. It logs at `info`, in the same `logfmt` style:
+
+| Event | Line |
+|---|---|
+| Provider call | `[stats] type=llm event=request provider=<name> model=<name> outcome=<success\|error_type> latency_ms=<n>` |
+| Reliability counter | `[stats] type=llm event=counter metric=<llm4s.retries\|llm4s.circuit.breaker.transitions\|llm4s.errors> <labels> count=<n>` |
+| Tokens / cost | `[stats] type=llm event=tokens provider=<name> model=<name> input_tokens=<n> output_tokens=<n>` and `event=cost ... cost_usd=<n>` |
+| Generic llm4s metrics | `[stats] type=llm event=timer metric=<name> <labels> seconds=<n>` and `event=gauge metric=<name> <labels> value=<n>` |
+
+`outcome` is `success` or the llm4s error kind (`rate_limit`, `timeout`, `authentication`, ...). Circuit-breaker
+transitions carry the `state` label (`closed`, `open`, `half-open`). Set `llm4s.metrics.enabled = false` to get the
+llm4s noop collector instead. No prompt, completion or chat message reaches these lines: the collector only sees
+provider, model and metric labels, and every label value is sanitised and bounded. Likewise `llm4s.tracing.mode` is
+`noop` by default (`TRACING_MODE` is the opt-in override) and console content capture stays `false`.
+
+New dashboard panels, in the "LLM providers" row:
+
+| Panel | LogQL |
+|---|---|
+| LLM provider latency p95 | ``quantile_over_time(0.95, {app="sbots"} \|= "[stats] type=llm event=request" \| regexp `provider=(?P<provider>\S+).*latency_ms=(?P<l>\d+)` \| unwrap l [$__interval]) by (provider)`` |
+| LLM provider outcomes | ``sum by (outcome) (count_over_time({app="sbots"} \|= "[stats] type=llm event=request" \| regexp `outcome=(?P<outcome>\S+)` [$__interval]))`` |
+| LLM retries | ``sum by (provider) (count_over_time({app="sbots"} \|= "[stats] type=llm" \|= "metric=llm4s.retries" \| regexp `provider=(?P<provider>\S+)` [$__interval]))`` |
+| LLM circuit breaker transitions | ``sum by (state) (count_over_time({app="sbots"} \|= "[stats] type=llm" \|= "metric=llm4s.circuit.breaker.transitions" \| regexp `state=(?P<state>\S+)` [$__interval]))`` |
+
 ## How it works
 
-- `chatcore.Logger` is the only `LogWriter`: it goes through log4s and logback.
+- `chatcore.Logger` is the only `LogWriter`: it goes through log4s and logback. The llm metrics collector logs through
+  log4s directly (the llm4s `MetricsCollector` interface is synchronous), so it reaches the same appenders.
 - Production starts with `-Dlogback.configurationFile=logback-main.xml` (`deploy.yml`). Logback only reads this from a
   system property, and every module ships its own `logback.xml`, so the file needs a unique name.
 - `logback-main.xml` logs to the console and includes `${LOG_EXTRA:-logback-noop.xml}`. When `LOG_EXTRA=logback-loki.xml`
