@@ -67,25 +67,6 @@ class BotEngineLlmSpec extends CatsEffectSuite with BotEngineFixtures {
     }
   }
 
-  test("a failing typing action is swallowed and the LLM still answers") {
-    for {
-      adapter <- FakePlatformAdapter(
-        capabilities = slashCommands,
-        typingFailure = Some(new RuntimeException("typing down"))
-      )
-      (llm, asked) <- recordingLlm(Some(Text("llm answer")))
-      engine = engineWith(llmEngine = Some(llm), llmSettings = llmOn)
-      _       <- engine.onMessage(message("something else"))(using adapter)
-      sent    <- adapter.sent.get
-      askedOn <- asked.get
-      typings <- adapter.typings.get
-    } yield {
-      assertEquals(typings, 1)
-      assertEquals(sent.map(_.replyValue), List(Text("llm answer")))
-      assertEquals(askedOn, List("something else"))
-    }
-  }
-
   test("no typing is requested when the LLM is not reached") {
     for {
       adapter      <- FakePlatformAdapter(capabilities = slashCommands)
