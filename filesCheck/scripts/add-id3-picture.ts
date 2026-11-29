@@ -9,6 +9,7 @@
  * ~/sBots-filesCheck-backup/<bot id>/<filename>. Wait for cloud sync to finish
  * after an applied run.
  */
+import { createHash } from 'node:crypto';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
@@ -36,18 +37,45 @@ const coverForBot = (botId: string): Buffer | undefined => {
   return fs.readFileSync(coverPath);
 };
 
+const fingerprint = (file: string): string => {
+  const hash = createHash('sha256');
+  const descriptor = fs.openSync(file, 'r');
+  try {
+    const buffer = Buffer.allocUnsafe(1024 * 1024);
+    let bytesRead = 0;
+    while (
+      (bytesRead = fs.readSync(descriptor, buffer, 0, buffer.length, null)) > 0
+    ) {
+      hash.update(buffer.subarray(0, bytesRead));
+    }
+  } finally {
+    fs.closeSync(descriptor);
+  }
+  return hash.digest('hex');
+};
+
 const backup = (file: string, botId: string): string => {
   const dir = path.join(backupRoot, botId);
   fs.mkdirSync(dir, { recursive: true });
-  const target = path.join(dir, path.basename(file));
-  if (!fs.existsSync(target)) fs.copyFileSync(file, target);
-  return target;
+  const base = path.join(dir, path.basename(file));
+  if (!fs.existsSync(base)) {
+    fs.copyFileSync(file, base);
+    return base;
+  }
+  if (fingerprint(base) === fingerprint(file)) return base;
+
+  // A different original must not reuse (or overwrite) an earlier backup.
+  let index = 1;
+  while (fs.existsSync(`${base}.${index}`)) index += 1;
+  const distinct = `${base}.${index}`;
+  fs.copyFileSync(file, distinct);
+  return distinct;
 };
 
 const tagFile = (file: string, botId: string, imageBuffer: Buffer): boolean => {
   const backupPath = backup(file, botId);
   try {
-    const ok = NodeID3.update(
+    const result = NodeID3.update(
       {
         image: {
           mime: 'image/png',
@@ -58,7 +86,11 @@ const tagFile = (file: string, botId: string, imageBuffer: Buffer): boolean => {
       },
       file
     );
-    if (!ok) throw new Error('node-id3 update returned false');
+    if (result !== true) {
+      throw result instanceof Error
+        ? result
+        : new Error(`node-id3 update returned ${String(result)}`);
+    }
     const tags = NodeID3.read(file);
     const written = tags.image;
     const size =
@@ -69,6 +101,11 @@ const tagFile = (file: string, botId: string, imageBuffer: Buffer): boolean => {
     console.log(`[tagged] ${path.basename(file)} (backup: ${backupPath})`);
     return true;
   } catch (error) {
+    try {
+      fs.copyFileSync(backupPath, file);
+    } catch (restoreError) {
+      console.error(`[restore-failed] ${file}: ${String(restoreError)}`);
+    }
     console.error(`[failed] ${file}: ${String(error)}`);
     return false;
   }
@@ -114,3 +151,4 @@ for (const bot of bots) {
 console.log(
   `[add-id3-picture] ${apply ? 'applied' : 'dry run'}: ${JSON.stringify(summary)}`
 );
+if (summary.failed > 0) process.exitCode = 1;
