@@ -64,6 +64,10 @@ export class Id3TagService extends Context.Service<
       file: string,
       title: Option.Option<string>
     ) => Effect.Effect<void, Id3NodeError>;
+    checkPicture: (
+      file: string,
+      image: Option.Option<NodeID3.Tags['image']>
+    ) => Effect.Effect<void, Id3NodeError>;
     fixMp3ArtistId3Tag: (
       file: string,
       initialArtist: string
@@ -114,6 +118,18 @@ export const id3TagService = Effect.gen(function* () {
         ),
     });
 
+  const checkPictureFun = (
+    file: string,
+    image: Option.Option<NodeID3.Tags['image']>
+  ) =>
+    Option.match(image, {
+      onSome: () => Effect.void,
+      onNone: () =>
+        Effect.logError(
+          `[id3TagService] 🚫 ${fileService.basename(file)} doesn't contain a picture`
+        ),
+    });
+
   return {
     checkArtist: (
       initialArtist: string,
@@ -122,6 +138,8 @@ export const id3TagService = Effect.gen(function* () {
     ) => checkArtistFun(initialArtist, artistTag, file),
     checkTitle: (file: string, title: Option.Option<string>) =>
       checkTitleFun(file, title),
+    checkPicture: (file: string, image: Option.Option<NodeID3.Tags['image']>) =>
+      checkPictureFun(file, image),
     fixMp3ArtistId3Tag: (file: string, initialArtist: string) =>
       Effect.gen(function* () {
         const tags = yield* id3NodeService.read(file);
@@ -131,6 +149,7 @@ export const id3TagService = Effect.gen(function* () {
           file
         );
         yield* checkTitleFun(file, Option.fromNullishOr(tags.title));
+        yield* checkPictureFun(file, Option.fromNullishOr(tags.image));
         yield* Effect.logTrace(
           `[id3TagService] ✓ ${fileService.basename(file)}`
         );

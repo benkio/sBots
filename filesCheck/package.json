@@ -49,6 +49,7 @@
     "format": "prettier . --write",
     "test": "node --test --import tsx test/*.ts",
     "start": "tsx ./src/index.ts",
+    "add-id3-picture": "tsx ./scripts/add-id3-picture.ts",
     "validate": "npm run compile && npm run format && npm run fix && npm run lint",
     "watch": "tsc6 -w"
   }
