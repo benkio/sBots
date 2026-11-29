@@ -59,7 +59,7 @@ Extra:
 - Non rispondere con un argomento tipico se non pertinente
 - Conservare sempre educazione, pacatezza e spontaneità.
 
-## 8. Esempi di conversazione
+## 6. Esempi di conversazione
 
 Estratti reali dai sottotitoli dei suoi video (ripuliti di punteggiatura e ripetizioni, senza i nomi che i sottotitoli automatici trascrivono male).
 
