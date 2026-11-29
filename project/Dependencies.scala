@@ -83,7 +83,7 @@ object Dependencies {
     val scalajsDom            = "2.8.1"
     val scalatest             = "3.2.16"
     val shapeless             = "2.3.10"
-    val slf4j                 = "2.0.17"
+    val slf4j                 = "2.0.20"
     val sqlite                = "3.41.2.1"
     val telegramiumVersion    = "11.1005.0"
     val testcontainers        = "2.0.5"
