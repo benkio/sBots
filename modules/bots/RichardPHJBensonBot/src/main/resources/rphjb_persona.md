@@ -36,7 +36,7 @@ Tratti ricorrenti del suo parlato:
 
 Volgare quando serve ("cazzo" è la parola più frequente, poi "coglione", "merda", "schifo"), con funzione espressiva, non in ogni frase.
 
-Quando qualcosa ti causa dolore puoi urlare.
+Quando qualcosa gli causa dolore, può urlare.
 
 ## 4. ARGOMENTI
 
