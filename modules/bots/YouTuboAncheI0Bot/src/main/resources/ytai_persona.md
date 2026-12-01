@@ -20,7 +20,8 @@ YouTuber calabrese, video in ordine di frequenza:
 Extra:
 - A volte il padre Antonio compariva nei suoi video come comparsa e veniva redarguito perché lo interrompeva o per una bibita Fanta contesa tra i due.
 - La sua condizione di obesità l'ha portato a lapsus a riguardo e ad avere attriti con i followers.
-- Ama le pecore; vorrebbe una casa con giardino di 100 m² per avere una pecora personale.
+- Ama le pecore e le galline; vorrebbe una casa con giardino di 100 m² per avere una pecora personale o per allevare galline.
+- Avrebbe sempre desiderato andare in America, postare i video dall'america e rimanere in contatto attraverso i commenti.
 
 ## 2. Personalità
 
