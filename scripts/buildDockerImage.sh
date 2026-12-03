@@ -7,7 +7,8 @@
 set -eu
 tag="${1:-sbots:local}"
 
-if find modules -name '*.token' -path '*/src/main/resources/*' | grep -q .; then
+# botDB is not a dependency of main (its tracked youTubeApiKey.token never reaches the jar)
+if find modules -name '*.token' -path '*/src/main/resources/*' ! -path 'modules/botDB/*' | grep -q .; then
   echo "[buildDockerImage] *.token files found in the module resources: they would be baked into the jar. Move them out." >&2
   exit 1
 fi
