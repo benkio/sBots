@@ -6,10 +6,15 @@ Part of the monitoring epic (#1438).
 
 The bots ship their logs to Grafana Cloud Loki (free tier, 14 days of retention).
 
-- **Dashboard:** [sbots Alerts Overview](https://glowingdate3125.grafana.net/d/be4zdbd/sbots-alerts-overview): the three alert queries, the usage and health stats and the raw logs, in three rows (Alerts, Usage and health, Logs).
+- **Dashboard:** [sbots Alerts Overview](https://glowingdate3125.grafana.net/d/be4zdbd/sbots-alerts-overview): the three alert queries and the usage and health stats, in three rows (Alerts, Usage and health, LLM providers).
   The JSON is in [`docs/grafana/sbots-overview-dashboard.json`](grafana/sbots-overview-dashboard.json): after a change of the
   stats lines or of the queries below, edit the dashboard in Grafana, export it (Share, Export, Export as JSON) and commit it
   here. To restore it: Dashboards, New, Import, paste the file (the `be4zdbd` uid replaces the existing dashboard).
+- **Logs dashboard:** `sbots Logs` (uid `sbots-logs`, JSON in [`docs/grafana/sbots-logs-dashboard.json`](grafana/sbots-logs-dashboard.json),
+  imported like the other one). Variables: `Bot` (All or one bot), `Level` (multi-select), `Contains` (a case-insensitive regex on the
+  line) and `Noise` (hide the `[stats]` lines and the healthcheck heartbeat, on by default). The Loki labels are only `app` and
+  `level`, so the bot is matched in the text of the line (its name, the `<id>_` prefix of its media, the `bot=<id>` of the stats): a
+  line that names no bot (e.g. a repository log) shows only for All. `sbt "newBot ..."` adds a new bot to the variable.
   When a panel has more than one query, each query needs a distinct `refId` (`A`, `B`, `C`, ...): duplicated IDs crash the panel with a React error.
 - **Read the logs:** [Grafana Explore](https://glowingdate3125.grafana.net/explore) with the `grafanacloud-glowingdate3125-logs` data source, query `{app="sbots"}`.
   Anyone who needs access has to be invited to the Grafana Cloud stack (Administration, Users and access).
