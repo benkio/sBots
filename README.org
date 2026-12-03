@@ -188,8 +188,26 @@ SELECT show_title FROM show WHERE show_origin_automatic_caption LIKE '%idiot%' A
 
 **** Docker
 
-      TODO: There's already a ~main/Dockerfile~ with the command to run the webhook, but still it needs to be tested and visible from outside
-            Also check [[https://expose.dev/docs/getting-started/installation#as-a-docker-container][expose on docker]]. In order to may make it discoverable from telegram API.
+     The image runs ~MainWebhook~; the compose file adds [[https://caddyserver.com][Caddy]] in front of it, which terminates TLS and
+     forwards plain HTTP to the bots. No DNS name is needed: Telegram calls the public IP, with a self-signed certificate
+     that the bots upload at ~setWebhook~ (~WEBHOOK_CERTIFICATE~) and Caddy serves.
+
+     - Prerequisites: a host with Docker, a public IP, port 443 open (Telegram accepts 443, 80, 88, 8443).
+     - Nothing secret is in the image. Tokens: the ~*.token~ files (flat, e.g. ~abar_ABarberoBot.token~) in ~docker/tokens/~,
+       mounted read-only on the classpath. Keys and ids: ~docker/.env~ (see ~docker/.env.example~). DB: the ~sbots-data~
+       volume (~/data~), migrated at every start with the same ~DBMigration.sql~ logic as the deploy (restored on failure).
+     - Build, from the repository root, without the token files in the module resources (the script refuses otherwise):
+       ~scripts/buildDockerImage.sh [tag]~ (runs ~sbt "dbSetup; assembly"~ and builds ~modules/main/Dockerfile~ from ~target/docker~).
+     - Certificate: ~docker/gen-cert.sh <public ip>~ (CN and SAN are the IP, valid 10 years, in ~docker/certs/~).
+     - Run: ~cp docker/.env.example docker/.env~, fill it (~WEBHOOK_HOST~ is the IP), then
+       ~docker compose -f docker/docker-compose.yml --env-file docker/.env up -d~.
+     - Not covered: Discord and IRC need no port. The HTTP cache is in memory (nothing to persist). The GitHub deploy
+       workflow still deploys the jar over ssh to the VM; it does not use the image.
+     - CI (job ~dockerImage~, so it gates the deploy): ~scripts/dockerSmokeTest.sh~ builds on fake credentials and checks the
+       image (non-root, no token inside, DB inside), the fail-fast on a bad configuration, the DB migration (first start and
+       next), the boot, and the TLS proxy (verified against the self-signed certificate, forwarding to a stub backend).
+       It cannot check the webhook registration at Telegram (it would take over the production webhook): after a real
+       start check ~scripts/healthProbe.sh~ or ~getWebhookInfo~.
 
 ** Healthcheck
 

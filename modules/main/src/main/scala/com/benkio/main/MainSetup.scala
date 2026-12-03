@@ -61,7 +61,9 @@ object MainSetup {
         botId = com.benkio.chatcore.model.SBotInfo.SBotId("main")
       )
     )
-    _           <- Resource.eval(log.info("[Main] dbLayer"))
+    // CRITICAL marker: do not reword without updating its consumers: the restart panel of
+    // docs/grafana/sbots-overview-dashboard.json and the boot check of scripts/dockerSmokeTest.sh match this text
+    _           <- Resource.eval(log.info("[Main] [CRITICAL] dbLayer ready"))
     certificate <- Resource.eval(
       Async[F].pure(config.telegram.webhookCertificate.map(fp => Paths.get(fp)))
     )

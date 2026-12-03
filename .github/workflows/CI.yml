@@ -94,3 +94,18 @@ jobs:
       run: sbt dbSetup
     - name: Check the production DB migration (DBMigration.sql + updateProdDB.sh)
       run: sh scripts/checkDBMigration.sh botDB.sqlite3
+  dockerImage:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v5
+    - uses: ./.github/actions/setup-scala
+    - name: Build the Docker image
+      run: sh scripts/buildDockerImage.sh sbots:ci
+    - name: Smoke test the image and the TLS proxy (no real credential)
+      run: sh scripts/dockerSmokeTest.sh sbots:ci
+    - name: Validate the compose file
+      run: |
+        docker/gen-cert.sh 127.0.0.1 docker/certs
+        WEBHOOK_HOST=127.0.0.1 GEMINI_API_KEY=x OPENROUTER_API_KEY=x TELEGRAM_OPS_CHAT_ID=1 \
+          docker compose -f docker/docker-compose.yml config -q

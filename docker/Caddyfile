@@ -1,0 +1,11 @@
+# TLS for the Telegram webhook with no DNS name: the site is the public IP (or host) and the certificate is the
+# self-signed one of docker/gen-cert.sh, the same the bots upload to Telegram. No ACME, no port 80.
+# Telegram only talks to 443, 80, 88 or 8443.
+{
+	auto_https disable_redirects
+}
+
+{$WEBHOOK_HOST} {
+	tls /certs/cert.pem /certs/key.pem
+	reverse_proxy {$BACKEND:sbots:8443}
+}
