@@ -95,6 +95,16 @@ sh "$ROOT/scripts/updateProdDB.sh" "$WORK" > /dev/null 2>&1
 [ ! -f "$WORK/botDBProdOld.sqlite3" ] || fail "the leftover after an installed migration was not consumed"
 [ "$(q "SELECT media_count FROM media WHERE media_name = '$MEDIA'")" = 4242 ] || fail "data lost while finishing an interrupted migration"
 
+# a stale journal of the new DB (a killed sqlite3 on the previous copy) must not be replayed on the fresh copy
+cp "$WORK/botDB.sqlite3" "$WORK/prod.expected"
+cp "$GENERATED" "$WORK/botDBBase.sqlite3"
+cp "$ROOT/DBMigration.sql" "$WORK/DBMigration.sql"
+head -c 4096 /dev/urandom > "$WORK/botDBBase.sqlite3-journal"
+sh "$ROOT/scripts/updateProdDB.sh" "$WORK" > /dev/null 2>&1 || fail "a stale journal of the new DB broke the migration"
+[ ! -f "$WORK/botDBBase.sqlite3-journal" ] || fail "the stale journal was not removed"
+[ "$(q "PRAGMA integrity_check")" = ok ] || fail "the DB is corrupted after a stale journal"
+[ "$(q "SELECT media_count FROM media WHERE media_name = '$MEDIA'")" = 4242 ] || fail "data lost with a stale journal"
+
 # a genuinely empty directory is still a first deploy
 EMPTY=$(mktemp -d)
 cp "$GENERATED" "$EMPTY/botDBBase.sqlite3"

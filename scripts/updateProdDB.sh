@@ -10,6 +10,10 @@
 set -eu
 cd "$1"
 
+# The new DB is always a fresh, untouched copy: a journal left by a sqlite3 that was killed on the previous copy would
+# be taken for a hot journal of this one and roll it back (corrupting it).
+rm -f botDBBase.sqlite3-journal botDBBase.sqlite3-wal botDBBase.sqlite3-shm
+
 if [ -f botDBProdOld.sqlite3 ]; then
   if [ ! -f botDB.sqlite3 ]; then
     # interrupted after the production DB was set aside, before the new one was installed: put it back and migrate again

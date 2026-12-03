@@ -207,7 +207,9 @@ SELECT show_title FROM show WHERE show_origin_automatic_caption LIKE '%idiot%' A
        image (non-root, no token inside, DB inside), the fail-fast on a bad configuration, the DB migration (first start and
        next), the boot, and the TLS proxy (verified against the self-signed certificate, forwarding to a stub backend).
        It cannot check the webhook registration at Telegram (it would take over the production webhook): after a real
-       start check ~scripts/healthProbe.sh~ or ~getWebhookInfo~.
+       start, for each bot call ~getWebhookInfo~ and check that ~result.url~ is exactly ~https://<WEBHOOK_HOST>:443/<bot token>~
+       (the webhook path is the token), that ~has_custom_certificate~ is ~true~ and that ~last_error_message~ is empty.
+       ~scripts/healthProbe.sh~ only checks the pending updates and the recent delivery errors, not the URL.
 
 ** Healthcheck
 
