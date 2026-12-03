@@ -3,6 +3,9 @@
 # Telegram only talks to 443, 80, 88 or 8443.
 {
 	auto_https disable_redirects
+	# a client that connects to an IP (Telegram, curl) sends no SNI: without a default Caddy picks no certificate and the
+	# handshake fails with an internal error
+	default_sni {$WEBHOOK_HOST}
 }
 
 {$WEBHOOK_HOST} {
