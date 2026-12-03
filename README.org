@@ -313,8 +313,8 @@ described in [[file:docs/monitoring.md][docs/monitoring.md]].
 *** Dashboards and alerts
 
   - [[https://glowingdate3125.grafana.net/d/be4zdbd/sbots-alerts-overview][sbots Alerts Overview]]: alert queries, usage
-    and health stats (messages per bot and platform, timeouts, latency, heap, DB size) and the raw logs. The JSON is
-    in ~docs/grafana/~.
+    and health stats (messages per bot and platform, timeouts, latency, heap, DB size). The JSON is in ~docs/grafana/~.
+  - *sbots Logs* (uid ~sbots-logs~): the logs with the filters bot, level, free text and noise (see ~docs/monitoring.md~).
   - *Grafana alert rules* (folder ~sBots~): error burst, no log lines for 15 minutes, restarts. They are sent to the
     Telegram ops chat.
   - *Healthchecks.io*: the application pings the check every 10 minutes (~/start~ on boot, ~/fail~ on a crash); the

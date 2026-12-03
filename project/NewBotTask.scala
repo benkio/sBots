@@ -3,6 +3,7 @@ import sbt.io.IO
 import sbt.io.Path
 
 import java.io.File
+import scala.util.matching.Regex
 
 object NewBotTask {
 
@@ -22,6 +23,7 @@ object NewBotTask {
     addBotToBotDBApplicationConf(base, botName, id)
     addBotToV1CreateBotTable(base, botName, id)
     addBotToDeployWorkflow(base, botName, id)
+    addBotToLogsDashboard(base, botName, id)
     addBotToMediaIntegritySpec(base, botName)
     addBotToFilesCheckConfig(base, botName, id)
     addBotToPerformanceSpec(base, botName)
@@ -97,6 +99,41 @@ object NewBotTask {
     )
     IO.write(deployYml, content)
     println(s"Updated .github/workflows/deploy.yml with $secretName (add the secret in the repo)")
+  }
+
+  /** Adds the bot to the `bot` variable of the Grafana logs dashboard (docs/grafana/sbots-logs-dashboard.json): the
+    * option matches the lines that name the bot, its id prefix (media files) or the `bot=` of the stats. Import the
+    * JSON again in Grafana to apply it.
+    */
+  private def addBotToLogsDashboard(base: File, botName: String, id: String): Unit = {
+    val dashboard = base / "docs" / "grafana" / "sbots-logs-dashboard.json"
+    if (!dashboard.isFile) return
+    val content = IO.read(dashboard)
+    if (content.contains(s""""text": "$botName"""")) return // already added
+    val value     = s"$botName|${id}_|bot=$id\\\\b" // `\\b` in the JSON text
+    val queryRe   = """(?s)("name": "bot",.*?"query": ")([^"]*)(")""".r
+    val optionsRe = """(?s)("name": "bot",.*?"options": \[)(.*?)(\n\s{10}\])""".r
+    val option    =
+      s""",
+         |            {
+         |              "selected": false,
+         |              "text": "$botName",
+         |              "value": "$value"
+         |            }""".stripMargin
+    val withQuery = queryRe.replaceAllIn(
+      content,
+      (m: Regex.Match) => Regex.quoteReplacement(s"${m.group(1)}${m.group(2)}, $botName : $value${m.group(3)}")
+    )
+    val updated = optionsRe.replaceAllIn(
+      withQuery,
+      (m: Regex.Match) => Regex.quoteReplacement(s"${m.group(1)}${m.group(2)}$option${m.group(3)}")
+    )
+    if (updated == content)
+      println("Could not find the bot variable in docs/grafana/sbots-logs-dashboard.json: add the bot there by hand")
+    else {
+      IO.write(dashboard, updated)
+      println("Updated docs/grafana/sbots-logs-dashboard.json with the new bot (import it again in Grafana)")
+    }
   }
 
   private def addBotToMediaIntegritySpec(base: File, botName: String): Unit = {
