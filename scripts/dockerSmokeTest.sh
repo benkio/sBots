@@ -85,6 +85,12 @@ for _ in $(seq 1 30); do
   sleep 1
 done
 check "HTTPS answers with the self-signed certificate verified and reaches the backend" test "$body" = "backend-reached"
+if [ "$body" != "backend-reached" ]; then
+  echo "      --- diagnostics (body='$body')"
+  curl -sv --max-time 5 --cacert "$work/certs/cert.pem" https://127.0.0.1:18443/ 2>&1 | tail -15 | sed 's/^/      curl: /'
+  docker logs "$proxy" 2>&1 | tail -15 | sed 's/^/      proxy: /'
+  docker logs "$stub" 2>&1 | tail -5 | sed 's/^/      stub: /'
+fi
 check "the certificate is rejected without trusting it (it is really the self-signed one)" sh -c "! curl -sf --max-time 5 https://127.0.0.1:18443/"
 
 [ "$fail" = 0 ] && echo "ALL CHECKS PASSED" || echo "SOME CHECKS FAILED"
