@@ -278,7 +278,7 @@
                       "group": "loki",
                       "kind": "DataQuery",
                       "spec": {
-                        "expr": "sum(count_over_time({app=\"sbots\"} |= \"[Main] dbLayer\" [1h]))"
+                        "expr": "sum(count_over_time({app=\"sbots\"} |= \"[Main] [CRITICAL] dbLayer ready\" [1h]))"
                       },
                       "version": "v0"
                     },
@@ -293,7 +293,7 @@
           "description": "",
           "id": 3,
           "links": [],
-          "title": "[Main] dbLayer events (1h)",
+          "title": "[Main] [CRITICAL] dbLayer ready events (1h)",
           "vizConfig": {
             "group": "timeseries",
             "kind": "VizConfig",

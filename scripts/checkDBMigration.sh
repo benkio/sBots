@@ -76,4 +76,40 @@ echo "THIS IS NOT SQL;" > "$WORK/DBMigration.sql"
 if sh "$ROOT/scripts/updateProdDB.sh" "$WORK" > /dev/null 2>&1; then fail "a broken migration did not fail"; fi
 cmp -s "$WORK/botDB.sqlite3" "$WORK/prod.expected" || fail "the production DB was modified by a failed migration"
 
+# an interrupted run (production DB set aside, nothing installed) must restore the production data, not start from the
+# new DB as a first deploy
+cp "$WORK/botDB.sqlite3" "$WORK/prod.expected"
+mv "$WORK/botDB.sqlite3" "$WORK/botDBProdOld.sqlite3"
+cp "$GENERATED" "$WORK/botDBBase.sqlite3"
+cp "$ROOT/DBMigration.sql" "$WORK/DBMigration.sql"
+sh "$ROOT/scripts/updateProdDB.sh" "$WORK" > /dev/null 2>&1
+[ ! -f "$WORK/botDBProdOld.sqlite3" ] || fail "the leftover of an interrupted migration was not consumed"
+[ "$(q "SELECT media_count FROM media WHERE media_name = '$MEDIA'")" = 4242 ] || fail "an interrupted migration was treated as a first deploy: the production data is lost"
+
+# the new DB installed but the backup rename interrupted: the leftover becomes the backup, no data lost
+cp "$WORK/botDB.sqlite3" "$WORK/prod.expected"
+echo leftover > "$WORK/botDBProdOld.sqlite3"
+rm -f "$WORK/botDB.sqlite3.bak"
+cp "$GENERATED" "$WORK/botDBBase.sqlite3"
+sh "$ROOT/scripts/updateProdDB.sh" "$WORK" > /dev/null 2>&1
+[ ! -f "$WORK/botDBProdOld.sqlite3" ] || fail "the leftover after an installed migration was not consumed"
+[ "$(q "SELECT media_count FROM media WHERE media_name = '$MEDIA'")" = 4242 ] || fail "data lost while finishing an interrupted migration"
+
+# a stale journal of the new DB (a killed sqlite3 on the previous copy) must not be replayed on the fresh copy
+cp "$WORK/botDB.sqlite3" "$WORK/prod.expected"
+cp "$GENERATED" "$WORK/botDBBase.sqlite3"
+cp "$ROOT/DBMigration.sql" "$WORK/DBMigration.sql"
+head -c 4096 /dev/urandom > "$WORK/botDBBase.sqlite3-journal"
+sh "$ROOT/scripts/updateProdDB.sh" "$WORK" > /dev/null 2>&1 || fail "a stale journal of the new DB broke the migration"
+[ ! -f "$WORK/botDBBase.sqlite3-journal" ] || fail "the stale journal was not removed"
+[ "$(q "PRAGMA integrity_check")" = ok ] || fail "the DB is corrupted after a stale journal"
+[ "$(q "SELECT media_count FROM media WHERE media_name = '$MEDIA'")" = 4242 ] || fail "data lost with a stale journal"
+
+# a genuinely empty directory is still a first deploy
+EMPTY=$(mktemp -d)
+cp "$GENERATED" "$EMPTY/botDBBase.sqlite3"
+sh "$ROOT/scripts/updateProdDB.sh" "$EMPTY" > /dev/null
+[ -f "$EMPTY/botDB.sqlite3" ] || fail "first deploy did not install the new DB"
+rm -rf "$EMPTY"
+
 echo "[checkDBMigration] OK"

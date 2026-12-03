@@ -1,0 +1,41 @@
+# Bots + TLS proxy, for a host with no DNS name (the webhook is the public IP with a self-signed certificate).
+# Usage (repository root):
+#   scripts/buildDockerImage.sh
+#   docker/gen-cert.sh <public ip>
+#   cp docker/.env.example docker/.env   # then fill it, and put the *.token files in docker/tokens/
+#   docker compose -f docker/docker-compose.yml --env-file docker/.env up -d
+services:
+  sbots:
+    image: ${SBOTS_IMAGE:-sbots:local}
+    restart: unless-stopped
+    environment:
+      WEBHOOK_HOST_URL: https://${WEBHOOK_HOST:?set WEBHOOK_HOST}:443
+      WEBHOOK_CERTIFICATE: /certs/cert.pem
+      GEMINI_API_KEY: ${GEMINI_API_KEY:?}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:?}
+      TELEGRAM_OPS_CHAT_ID: ${TELEGRAM_OPS_CHAT_ID:?}
+      HEALTHCHECK_PING_URL: ${HEALTHCHECK_PING_URL:-https://hc-ping.com/placeholder}
+    volumes:
+      - sbots-data:/data
+      - ./tokens:/app/tokens:ro
+      - ./certs/cert.pem:/certs/cert.pem:ro # the public part only
+    # no published port: only the proxy reaches the bots
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on: [sbots]
+    environment:
+      WEBHOOK_HOST: ${WEBHOOK_HOST}
+    ports:
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./certs:/certs:ro
+      - caddy-data:/data
+      - caddy-config:/config
+
+volumes:
+  sbots-data:
+  caddy-data:
+  caddy-config:
