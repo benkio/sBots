@@ -16,6 +16,7 @@ This guide walks you through adding a new bot to the sBots project. After the im
    - Files: `TemplateBot.scala` → `MyNewBot.scala`, `TemplateBotMainDataEntry.scala` → `MyNewBotMainDataEntry.scala`
    - Files: `tpl_replies.json` → `mynew_replies.json`, `tpl_commands.json` → `mynew_commands.json`, `tpl_list.json` → `mynew_list.json`, `tpl_shows.json` → `mynew_shows.json`, `tpl_triggers.md` → `mynew_triggers.md`
    - In **all** Scala and JSON/txt files: replace `TemplateBot` with `MyNewBot` and `tpl` with `mynew`.
+3. Add the bot to the `bot` variable of `docs/grafana/sbots-logs-dashboard.json`: one entry in the `query` string (`MyNewBot : MyNewBot|mynew_|bot=mynew\\b`) and one in the `options` array (same text and value), then import the file again in Grafana (see `docs/monitoring.md`).
 
 **Option B – Use the sbt task**
 
@@ -33,6 +34,7 @@ This:
 - **Updates `.github/workflows/deploy.yml`** so the deploy workflow injects the bot token during assembly (see Step 3 for adding the secret).
 - **Updates `modules/integration-tests/.../MediaIntegrityParSpec.scala`** so link-integrity checks include the new bot in the parallel suite.
 - **Updates `filesCheck/src/Config.ts`** with the bot metadata used by the file checks.
+- **Updates `docs/grafana/sbots-logs-dashboard.json`**: adds the bot to the `bot` variable of the Grafana logs dashboard (import the file again in Grafana to apply it, see `docs/monitoring.md`).
 
 The registration script (Step 2) updates **main** `application.conf`, **healthcheck.yml**, and **deploy.yml**; `newBot` does not update `main` `application.conf` or `healthcheck.yml`.
 
@@ -53,7 +55,6 @@ This updates:
 - **modules/main/src/main/resources/application.conf**: adds the new bot’s db block under `main.<id>.db`.
 - **.github/workflows/healthcheck.yml**: adds the new bot’s token to `BOT_TOKENS`.
 - **.github/workflows/deploy.yml**: adds a `printf` token line so CI writes `<id>_<BotName>.token` during assembly.
-- **docs/grafana/sbots-logs-dashboard.json**: adds the bot to the `bot` variable of the Grafana logs dashboard (the option matches the bot name, the `<id>_` prefix of its media and the `bot=<id>` of the stats). Import the file again in Grafana to apply it.
 - **scripts/copyTokensFromFileStorage.sh**: adds the new bot to the list.
 - **modules/integration-tests/.../MediaIntegrityParSpec.scala**: adds import + media collection block so `checkAllLinksTest` checks the new bot too.
 - **filesCheck/src/Config.ts**: adds the bot entry (id/artist/path/json) for file checks.
