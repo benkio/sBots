@@ -3,12 +3,22 @@ package com.benkio.replieseditor.ui.components.page
 import com.benkio.replieseditor.app.RepliesEditorController
 import com.benkio.replieseditor.ui.components.replies.RepliesGrid
 import com.raquo.laminar.api.L.*
+import org.scalajs.dom
 
 object AppPage {
 
-  def render(controller: RepliesEditorController): Div =
+  def render(controller: RepliesEditorController): Div = {
+    val isDirty = Var(false)
     div(
       onMountCallback(_ => controller.init()),
+      // Ask for confirmation before closing/reloading the tab while there are unsaved changes.
+      controller.dirty --> isDirty.writer,
+      windowEvents(_.onBeforeUnload) --> Observer[dom.BeforeUnloadEvent] { event =>
+        if isDirty.now() then {
+          event.preventDefault()
+          event.returnValue = ""
+        }
+      },
       TopBar.render(
         bots = controller.bots,
         selectedBotId = controller.selectedBotId,
@@ -52,4 +62,5 @@ object AppPage {
         onTriggerRegexLengthChange = controller.setTriggerRegexLength
       )
     )
+  }
 }
