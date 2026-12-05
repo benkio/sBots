@@ -328,13 +328,13 @@
       "TextTrigger" : {
         "triggers" : [
           {
-            "StringTextTriggerValue" : "vittorio"
+            "RegexTextTriggerValue" : {"trigger": "\\bvittorio\\b", "regexLength": 8}
           },
           {
             "StringTextTriggerValue" : "ho fatto tante cose"
           },
           {
-            "StringTextTriggerValue" : "sgarbi"
+            "RegexTextTriggerValue" : {"trigger": "\\bsgarbi\\b", "regexLength": 6 }
           }
         ]
       }
