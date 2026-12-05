@@ -53,7 +53,7 @@ object ShowUpdater {
   /** The pause (min inclusive, max exclusive, in seconds) before each yt-dlp call that fetches a caption: YouTube
     * answers a burst of requests with 429 and bot checks.
     */
-  private[show] val defaultCaptionThrottleSeconds: (Int, Int) = (5, 10)
+  private[show] val defaultCaptionThrottleSeconds: (Int, Int) = (1, 3)
 
   private[show] def mergeShowDatas(
       storedDbShowDatas: List[YouTubeBotDBShowDatas],
