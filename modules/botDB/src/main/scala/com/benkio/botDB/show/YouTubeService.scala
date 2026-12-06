@@ -183,14 +183,14 @@ object YouTubeService {
         .flatTraverse(chunk =>
           for {
             request  <- YouTubeRequests.createYouTubeVideoAvailabilityRequest(youTubeService, chunk, youTubeApiKey)
-            response <- Async[F].delay(request.execute())
+            response <- Async[F].blocking(request.execute())
           } yield response.getItems().asScala.toList.map(_.getId())
         )
         .map(_.toSet)
 
     private def executeVideosRequest(request: YouTube#Videos#List): F[List[Video]] = for {
       _        <- LogWriter.debug(s"[YoutubeService] Execute request $request")
-      response <- Async[F].delay(request.execute())
+      response <- Async[F].blocking(request.execute())
       _        <- LogWriter.debug(s"[YoutubeService] request response $response")
       videos = response.getItems().asScala.toList
       _ <- LogWriter.debug(s"[YoutubeService] request response items $videos")
@@ -203,7 +203,7 @@ object YouTubeService {
         _ <- LogWriter.info(
           s"[YouTubeService - ${videoId} - $captionLanguage] Fetch caption into ${captionFolderPath.getName(captionFolderPath.getNameCount() - 1)}"
         )
-        output <- Async[F].delay(command.!!)
+        output <- Async[F].blocking(command.!!)
         _      <- LogWriter.debug(s"[YouTubeService - ${videoId}] yt-dlp output: $output")
       } yield ()
       captionDownloadLogic
@@ -233,7 +233,7 @@ object YouTubeService {
             _           <- LogWriter.info(s"[YouTubeService] $playlistId Request for next Page Token: $nextPageToken")
             nextRequest <- YouTubeRequests
               .createYouTubePlaylistRequest(youTubeService, playlistId, nextPageToken.some, youTubeApiKey)
-            nextResponse <- Async[F].delay(nextRequest.execute())
+            nextResponse <- Async[F].blocking(nextRequest.execute())
             nextIds      <- collectAllIds(
               response = nextResponse,
               visitedNextPageTokens = visitedNextPageTokens + nextPageToken
@@ -246,7 +246,7 @@ object YouTubeService {
       _               <- LogWriter.info(s"[YouTubeService] $playlistId Ids fetching")
       initialRequest  <- YouTubeRequests.createYouTubePlaylistRequest(youTubeService, playlistId, None, youTubeApiKey)
       _               <- LogWriter.info(s"[YouTubeService] $playlistId Initial Request execution")
-      initialResponse <- Async[F].delay(initialRequest.execute())
+      initialResponse <- Async[F].blocking(initialRequest.execute())
       _               <- LogWriter.info(s"[YouTubeService] $playlistId Computing video ids")
       ids             <- collectAllIds(initialResponse)
     } yield ids
@@ -268,7 +268,7 @@ object YouTubeService {
   ): F[String] =
     for {
       request <- YouTubeRequests.createYouTubeChannelUploadPlaylistRequest(youTubeService, channelHandle, youTubeApiKey)
-      response  <- Async[F].delay(request.execute())
+      response  <- Async[F].blocking(request.execute())
       firstItem <- Async[F].fromOption(
         response.getItems().asScala.toList.headOption,
         Throwable(s"[YouTubeService] $channelHandle can't find the upload youtube playlist")

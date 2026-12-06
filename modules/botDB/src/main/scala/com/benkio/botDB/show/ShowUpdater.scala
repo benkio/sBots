@@ -218,7 +218,7 @@ object ShowUpdater {
             removed
               .traverse_(show =>
                 LogWriter.info(s"[ShowUpdater] ❌ Unavailable show removed: ${show.show_id} ${show.show_title}") >>
-                  Async[F].delay(Files.deleteIfExists(youTubeBotDBShowDatas.captionFilePath(show)))
+                  Async[F].blocking(Files.deleteIfExists(youTubeBotDBShowDatas.captionFilePath(show)))
               )
               .as(youTubeBotDBShowDatas.copy(dbShowDatas = kept))
           }
@@ -249,7 +249,8 @@ object ShowUpdater {
             for {
               _                   <- LogWriter.info(s"[ShowUpdater] Parse show file content: ${showFile.file}")
               showFileContentJson <- Async[F]
-                .fromEither(parse(Source.fromFile(showFile.file.toFile()).mkString))
+                .blocking(Files.readString(showFile.file))
+                .flatMap(content => Async[F].fromEither(parse(content)))
                 .onError(e => LogWriter.error(s"[ShowUpdater] Error Reading File $showFile: $e"))
               dbShowDatas <- Async[F]
                 .fromEither(showFileContentJson.as[List[DBShowData]])
@@ -295,12 +296,10 @@ object ShowUpdater {
 
     private[show] def updateStoredJsons(outputFilePath: String, dbShowDatas: List[DBShowData]): F[Unit] = {
       Async[F]
-        .fromTry(
-          Try(
-            Files.write(
-              Paths.get(outputFilePath),
-              dbShowDatas.sortBy(_.show_id).asJson.spaces2.getBytes(StandardCharsets.UTF_8)
-            )
+        .blocking(
+          Files.write(
+            Paths.get(outputFilePath),
+            dbShowDatas.sortBy(_.show_id).asJson.spaces2.getBytes(StandardCharsets.UTF_8)
           )
         )
         .void
@@ -311,7 +310,7 @@ object ShowUpdater {
       dependencies
         .traverse_(program =>
           Async[F]
-            .delay(s"which $program".!)
+            .blocking(s"which $program".!)
             .flatMap(result =>
               Async[F].raiseUnless(result == 0)(
                 Throwable(s"[ShowUpdater] error checking dependencies: $program is missing")
@@ -356,7 +355,7 @@ object ShowUpdater {
     ): F[Boolean] = for {
       _ <- LogWriter.info(s"[ShowUpdater - ${dbShowData.show_id}] Check caption file existance")
       captionFolderPath = youTubeBotDBShowDatas.captionFilePath(dbShowData)
-      exists <- Async[F].delay(Files.exists(captionFolderPath))
+      exists <- Async[F].blocking(Files.exists(captionFolderPath))
       existsString = if exists then "✅" else "❌"
       _ <- LogWriter.info(s"[ShowUpdater - ${dbShowData.show_id}] Caption exists: " + existsString)
     } yield exists
@@ -374,7 +373,7 @@ object ShowUpdater {
           captionFolderPath = Path.of(youTubeBotDBShowDatas.captionFolderPath),
           captionLanguage = youTubeBotDBShowDatas.captionLanguage
         )
-        saved <- Async[F].delay(Files.exists(youTubeBotDBShowDatas.captionFilePath(dbShowData)))
+        saved <- Async[F].blocking(Files.exists(youTubeBotDBShowDatas.captionFilePath(dbShowData)))
         _     <- LogWriter.info(
           s"[ShowUpdater - ${dbShowData.show_id}] ${if saved then "✅ Caption saved" else "❌ No caption saved"}"
         )
