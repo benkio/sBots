@@ -161,7 +161,7 @@ object ShowUpdater {
           s"[ShowUpdater] Fetched ${candidateIds.flatMap(_.videoIds).length} Ids. Fetching stored DbShowData"
         )
         runCaptionFetching = config.showConfig.runShowCaptionFetching
-        _ <- checkDependencies(shellDependencies).whenA(runCaptionFetching)
+        _                 <- checkDependencies(shellDependencies).whenA(runCaptionFetching)
         storedDbShowDatas <- getStoredDbShowDatas.flatMap(removeUnavailableShows)
         youTubeBotIds = filterCandidateIds(candidateIds, storedDbShowDatas.flatMap(_.dbShowDatas.map(_.show_id)))
         _                <- LogWriter.info(s"[ShowUpdater] ${youTubeBotIds.flatMap(_.videoIds).length} Ids to be added")
@@ -192,8 +192,8 @@ object ShowUpdater {
     }
 
     /** Checks the stored shows against YouTube: the ones no longer available (deleted/private) are dropped from the
-      * result (so they get removed from the shows json when it is rewritten), their srt caption file is deleted, and their
-      * DB row is deleted. If the check fails nothing is removed.
+      * result (so they get removed from the shows json when it is rewritten), their srt caption file is deleted, and
+      * their DB row is deleted. If the check fails nothing is removed.
       */
     private[show] def removeUnavailableShows(
         stored: List[YouTubeBotDBShowDatas]
