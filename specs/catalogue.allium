@@ -161,13 +161,13 @@ rule ShowsLoadedFromCatalogueFiles {
 rule ShowsRefreshedFromYouTube {
     when: run: CatalogueRun.status transitions_to loading_shows
     requires: config.run_show_fetching
-    -- the caption tool is checked after the videos are listed, only when both fetching flags are on; a missing tool aborts
+    -- the caption tool is checked before destructive reconciliation, only when both fetching flags are on; a missing tool aborts
     -- before anything is stored or written
     requires: not (config.run_show_caption_fetching and not config.caption_tool_available)
     -- a YouTube video id is globally unique, so ids not yet stored (across all sources) become Shows, incomplete videos are skipped, the catalogue file is
     -- rewritten sorted by id; if YouTube cannot be listed only the stored shows are kept
     -- before that, stored shows whose video is no longer available on YouTube (deleted or private) are dropped from the
-    -- catalogue file and their caption file is deleted; if the availability check fails nothing is removed
+    -- catalogue file, their DB row is deleted, and their caption file is deleted; if the availability check fails nothing is removed
     ensures:
         -- a source without YouTube sources (channel "@handle" or playlist id) lists no videos
         for src in ShowSource where src.youtube_sources.count > 0:

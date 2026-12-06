@@ -279,20 +279,26 @@ class ShowUpdaterSpec extends CatsEffectSuite {
       dbShowDatas = List(showData("alive"), showData("gone"))
     )
 
-  test("ShowUpdater.removeUnavailableShows removes the unavailable shows and their srt file") {
+  test("ShowUpdater.removeUnavailableShows removes the unavailable shows, their db row and their srt file") {
     for {
       folder <- IO.blocking(Files.createTempDirectory("captions"))
       _      <- IO.blocking(Files.writeString(folder.resolve("alive.it.srt"), "alive"))
       _      <- IO.blocking(Files.writeString(folder.resolve("gone.it.srt"), "gone"))
+      dbLayer = DBLayerMock.mock(
+        botId = botId,
+        shows = List(showData("alive"), showData("gone"))
+      )
       updater = ShowUpdaterImpl(
         config = config,
-        dbLayer = dbLayerMock,
+        dbLayer = dbLayer,
         youTubeService = YouTubeServiceMock(onGetAvailableVideoIds = _ => IO.pure(Set("alive"))),
         captionParser = CaptionParser[IO]()
       )
-      result <- updater.removeUnavailableShows(List(availabilityDatas(folder)))
+      result  <- updater.removeUnavailableShows(List(availabilityDatas(folder)))
+      dbShows <- dbLayer.dbShow.getShows(botId)
     } yield {
       assertEquals(result.flatMap(_.dbShowDatas.map(_.show_id)), List("alive"))
+      assertEquals(dbShows.map(_.show_id), List("alive"))
       assert(Files.exists(folder.resolve("alive.it.srt")))
       assert(!Files.exists(folder.resolve("gone.it.srt")))
     }

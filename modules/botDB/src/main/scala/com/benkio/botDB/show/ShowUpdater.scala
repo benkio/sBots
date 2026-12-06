@@ -160,6 +160,8 @@ object ShowUpdater {
         _ <- LogWriter.info(
           s"[ShowUpdater] Fetched ${candidateIds.flatMap(_.videoIds).length} Ids. Fetching stored DbShowData"
         )
+        runCaptionFetching = config.showConfig.runShowCaptionFetching
+        _ <- checkDependencies(shellDependencies).whenA(runCaptionFetching)
         storedDbShowDatas <- getStoredDbShowDatas.flatMap(removeUnavailableShows)
         youTubeBotIds = filterCandidateIds(candidateIds, storedDbShowDatas.flatMap(_.dbShowDatas.map(_.show_id)))
         _                <- LogWriter.info(s"[ShowUpdater] ${youTubeBotIds.flatMap(_.videoIds).length} Ids to be added")
@@ -170,7 +172,6 @@ object ShowUpdater {
         _ <- LogWriter.debug(s"[ShowUpdater] Data to be converted: ${youTubeBotVideos}")
         youTubeBotdbShowDatas <- youTubeBotVideosToDbShowDatas(youTubeBotVideos)
         totalShowsNoCaption   = mergeShowDatas(storedDbShowDatas, youTubeBotdbShowDatas)
-        runCaptionFetching    = config.showConfig.runShowCaptionFetching
         captionFetchingString = if runCaptionFetching then "✓" else "❌"
         _ <- LogWriter.info(s"[ShowUpdater] $captionFetchingString run show caption fetching is $runCaptionFetching")
         _ <- saveAndFetchCaptions(totalShowsNoCaption).whenA(runCaptionFetching)
@@ -191,8 +192,8 @@ object ShowUpdater {
     }
 
     /** Checks the stored shows against YouTube: the ones no longer available (deleted/private) are dropped from the
-      * result (so they get removed from the shows json when it is rewritten) and their srt caption file is deleted. If
-      * the check fails nothing is removed.
+      * result (so they get removed from the shows json when it is rewritten), their srt caption file is deleted, and their
+      * DB row is deleted. If the check fails nothing is removed.
       */
     private[show] def removeUnavailableShows(
         stored: List[YouTubeBotDBShowDatas]
@@ -212,6 +213,7 @@ object ShowUpdater {
             removed
               .traverse_(show =>
                 LogWriter.info(s"[ShowUpdater] ❌ Unavailable show removed: ${show.show_id} ${show.show_title}") >>
+                  dbLayer.dbShow.deleteShow(show) >>
                   Async[F].blocking(Files.deleteIfExists(youTubeBotDBShowDatas.captionFilePath(show)))
               )
               .as(youTubeBotDBShowDatas.copy(dbShowDatas = kept))
@@ -317,7 +319,7 @@ object ShowUpdater {
         youTubeBotDBShowDatass: List[YouTubeBotDBShowDatas],
         dependencies: List[String] = shellDependencies
     ): F[Unit] = for {
-      _ <- LogWriter.info(s"[ShowUpdater] Check Dependencies: ${shellDependencies.mkString}")
+      _ <- LogWriter.info(s"[ShowUpdater] Check Dependencies: ${dependencies.mkString}")
       _ <- checkDependencies(dependencies)
       _ <- youTubeBotDBShowDatass.zipWithIndex.traverse { case (youTubeBotDBShowDatas, index) =>
         saveAndFetchCaption(
