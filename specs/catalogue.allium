@@ -96,7 +96,7 @@ config {
     run_show_caption_fetching: Boolean = false
     caption_tool_available: Boolean = true   -- yt-dlp found on the PATH
     caption_cookies_file: Boolean = false    -- optional youTubeCookies.txt in the botDB resources, given to every yt-dlp call
-    caption_throttle: Duration = 5.seconds   -- random 5 to 9 s between caption downloads
+    caption_sleep: Duration = 7.seconds      -- yt-dlp sleeps this long before each caption download
 }
 
 surface CatalogueConsole {
@@ -182,8 +182,9 @@ rule ShowsRefreshedFromYouTube {
 
 -- captions are downloaded only on the YouTube refresh path: the file-only path never fetches, but both paths parse the
 -- local caption file into the show. Setting run_show_caption_fetching on a file-only run is therefore a no-op.
--- a caption is downloaded (with a throttle between downloads) for each show that YouTube lists a caption for and that has
--- no local caption file yet; a failed download is logged and skipped
+-- the captions are downloaded in chunks of 50 videos, one caption tool call per chunk (the tool sleeps caption_sleep before
+-- each download), for each show that YouTube lists a caption for and that has no local caption file yet; a failed
+-- chunk or video is logged and skipped
 rule CaptionsFetched {
     when: CaptionsRequested(run)
     requires: config.run_show_caption_fetching

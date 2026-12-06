@@ -1,6 +1,8 @@
 package com.benkio.botDB.show
 
 import cats.effect.kernel.Async
+import cats.effect.kernel.Resource
+import cats.effect.std.Dispatcher
 import cats.syntax.all.*
 import cats.Semigroup
 import com.benkio.botDB.config.Config
@@ -15,6 +17,7 @@ import com.google.api.services.youtube.model.*
 import com.google.api.services.youtube.YouTube
 import log.effect.LogWriter
 
+import java.nio.file.Files
 import java.nio.file.Path
 import scala.jdk.CollectionConverters.*
 import scala.sys.process.*
@@ -65,7 +68,11 @@ trait YouTubeService[F[_]] {
   def getYouTubeVideos(
       videoIds: List[String]
   ): F[List[Video]]
-  def saveCaption(videoId: String, captionFolderPath: Path, captionLanguage: String): F[Unit]
+
+  /** Downloads the auto captions of all the given videos with a single yt-dlp call (`--batch-file`), as
+    * `<videoId>.<language>.srt` in the folder. Videos without a caption are skipped; a failure is logged, not raised.
+    */
+  def saveCaptions(videoIds: List[String], captionFolderPath: Path, captionLanguage: String): F[Unit]
 
   /** The subset of the given ids that are still available on YouTube (not deleted nor private). */
   def getAvailableVideoIds(videoIds: List[String]): F[Set[String]]
@@ -74,6 +81,10 @@ trait YouTubeService[F[_]] {
 object YouTubeService {
 
   private val maxResults: Int = 50
+
+  /** Seconds yt-dlp sleeps before each subtitle download: YouTube answers a burst of requests with 429 and bot checks.
+    */
+  private val captionSleepSeconds: Int = 7
 
   def apply[F[_]: LogWriter: Async](
       config: Config,
@@ -110,8 +121,7 @@ object YouTubeService {
       youTubeApiKey: String,
       cookiesFile: Option[Path]
   ) extends YouTubeService[F] {
-    // Optional yt-dlp cookies (Netscape format), it helps avoiding YouTube bot checks
-    private val cookiesArg: String = cookiesFile.fold("")(p => s""" --cookies "$p"""")
+    // Optional yt-dlp cookies (Netscape format, `cookiesFile`), it helps avoiding YouTube bot checks
 
     override def getAllBotNameIds: F[List[YouTubeBotIds]] = {
       val source = config.showConfig.showSources
@@ -196,23 +206,62 @@ object YouTubeService {
       _ <- LogWriter.debug(s"[YoutubeService] request response items $videos")
     } yield videos
 
-    override def saveCaption(videoId: String, captionFolderPath: Path, captionLanguage: String): F[Unit] = {
-      val command =
-        s"""yt-dlp$cookiesArg --sleep-requests 1 --write-auto-subs --sub-lang $captionLanguage --skip-download --sub-format srt -o "%(id)s" -P $captionFolderPath https://www.youtube.com/watch?v=${videoId}"""
-      val captionDownloadLogic: F[Unit] = for {
-        _ <- LogWriter.info(
-          s"[YouTubeService - ${videoId} - $captionLanguage] Fetch caption into ${captionFolderPath.getName(captionFolderPath.getNameCount() - 1)}"
-        )
-        output <- Async[F].blocking(command.!!)
-        _      <- LogWriter.debug(s"[YouTubeService - ${videoId}] yt-dlp output: $output")
-      } yield ()
-      captionDownloadLogic
-        .handleErrorWith(e =>
-          LogWriter.error(
-            s"[YouTubeService - ${videoId} - $captionLanguage] ❌ Downloading Caption: $e"
-          ) >> Async[F].unit
-        )
-    }
+    override def saveCaptions(videoIds: List[String], captionFolderPath: Path, captionLanguage: String): F[Unit] =
+      if videoIds.isEmpty then Async[F].unit
+      else {
+        val batchFile: Resource[F, Path] =
+          Resource.make(
+            Async[F].blocking(
+              Files.write(
+                Files.createTempFile("yt-dlp-batch", ".txt"),
+                videoIds.map(id => s"https://www.youtube.com/watch?v=$id").asJava
+              )
+            )
+          )(file => Async[F].blocking(Files.deleteIfExists(file)).void)
+        val captionDownloadLogic: F[Unit] = batchFile.use { file =>
+          val command: Seq[String] =
+            Seq("yt-dlp") ++ cookiesFile.toSeq.flatMap(p => Seq("--cookies", p.toString)) ++ Seq(
+              "--ignore-errors",
+              "--skip-download",
+              "--write-auto-subs",
+              "--sub-langs",
+              captionLanguage,
+              "--sub-format",
+              "srt",
+              "--sleep-requests",
+              "1",
+              "--sleep-subtitles",
+              captionSleepSeconds.toString,
+              "-o",
+              "%(id)s",
+              "-P",
+              captionFolderPath.toString,
+              "--batch-file",
+              file.toString
+            )
+          for {
+            _ <- LogWriter.info(
+              s"[YouTubeService - $captionLanguage] Fetch ${videoIds.length} captions into ${captionFolderPath.getName(captionFolderPath.getNameCount() - 1)}"
+            )
+            // every yt-dlp line is logged as soon as it is printed, to follow the progress of a long batch
+            exitCode <- Dispatcher
+              .sequential[F]
+              .use(dispatcher =>
+                Async[F].blocking(
+                  Process(command).!(
+                    ProcessLogger(
+                      out => dispatcher.unsafeRunAndForget(LogWriter.info(s"[yt-dlp - $captionLanguage] $out")),
+                      err => dispatcher.unsafeRunAndForget(LogWriter.warn(s"[yt-dlp - $captionLanguage] $err"))
+                    )
+                  )
+                )
+              )
+            _ <- LogWriter.info(s"[YouTubeService - $captionLanguage] yt-dlp finished with exit code $exitCode")
+          } yield ()
+        }
+        captionDownloadLogic
+          .handleErrorWith(e => LogWriter.error(s"[YouTubeService - $captionLanguage] ❌ Downloading Captions: $e"))
+      }
   }
 
   private def getYouTubePlaylistIds[F[_]: LogWriter: Async](

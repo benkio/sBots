@@ -2,7 +2,6 @@ package com.benkio.botDB.show
 
 import cats.effect.implicits.*
 import cats.effect.kernel.Async
-import cats.effect.std.Random
 import cats.effect.Resource
 import cats.implicits.*
 import cats.Semigroup
@@ -22,10 +21,7 @@ import java.nio.charset.StandardCharsets
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.Paths
-import scala.concurrent.duration.*
-import scala.io.Source
 import scala.sys.process.*
-import scala.util.Try
 
 trait ShowUpdater[F[_]] {
   def updateShow: Resource[F, Unit]
@@ -50,10 +46,8 @@ object ShowUpdater {
     captionParser = captionParser
   )
 
-  /** The pause (min inclusive, max exclusive, in seconds) before each yt-dlp call that fetches a caption: YouTube
-    * answers a burst of requests with 429 and bot checks.
-    */
-  private[show] val defaultCaptionThrottleSeconds: (Int, Int) = (5, 10)
+  /** Captions are fetched with one yt-dlp call per chunk of this many videos. */
+  private[show] val captionBatchSize: Int = 50
 
   private[show] def mergeShowDatas(
       storedDbShowDatas: List[YouTubeBotDBShowDatas],
@@ -84,8 +78,7 @@ object ShowUpdater {
       config: Config,
       dbLayer: DBLayer[F],
       youTubeService: YouTubeService[F],
-      captionParser: CaptionParser[F],
-      captionThrottleSeconds: (Int, Int) = ShowUpdater.defaultCaptionThrottleSeconds
+      captionParser: CaptionParser[F]
   ) extends ShowUpdater[F] {
 
     private[show] def youTubeBotIdsToVideos(
@@ -333,9 +326,9 @@ object ShowUpdater {
       }
     } yield ()
 
-    /** The captions that are not stored yet are fetched one at a time, each after a throttling pause. There is no
-      * separate "has caption" check: it is a full yt-dlp extraction too, so it doubles the requests to YouTube; the
-      * fetch itself tells whether the caption exists (it writes the file).
+    /** The captions that are not stored yet are fetched in chunks, one yt-dlp call each (it throttles itself between
+      * downloads). There is no separate "has caption" check: it is a full yt-dlp extraction too, so it doubles the
+      * requests to YouTube; the fetch itself tells whether the caption exists (it writes the file).
       */
     private[show] def saveAndFetchCaption(
         youTubeBotDBShowDatas: YouTubeBotDBShowDatas,
@@ -345,7 +338,7 @@ object ShowUpdater {
       missing <- youTubeBotDBShowDatas.dbShowDatas.parFilterA(dbShowData =>
         captionAlreadyExists(dbShowData, youTubeBotDBShowDatas).map(!_)
       )
-      _ <- missing.traverse_(dbShowData => saveCaption(dbShowData, youTubeBotDBShowDatas))
+      _ <- missing.grouped(captionBatchSize).toList.traverse_(saveCaptions(_, youTubeBotDBShowDatas))
       _ <- LogWriter.info(s"[ShowUpdater - $index] 🏁 Finish saving captions")
     } yield ()
 
@@ -360,23 +353,20 @@ object ShowUpdater {
       _ <- LogWriter.info(s"[ShowUpdater - ${dbShowData.show_id}] Caption exists: " + existsString)
     } yield exists
 
-    private def saveCaption(dbShowData: DBShowData, youTubeBotDBShowDatas: YouTubeBotDBShowDatas): F[Unit] =
+    private def saveCaptions(dbShowDatas: List[DBShowData], youTubeBotDBShowDatas: YouTubeBotDBShowDatas): F[Unit] =
       for {
-        random <- Random.scalaUtilRandom[F]
-        (minSeconds, maxSeconds) = captionThrottleSeconds
-        throttlingSleepSeconds <- random.betweenInt(minSeconds, maxSeconds)
-        _ <- LogWriter.info(s"[ShowUpdater - ${dbShowData.show_id}] 💤 Throttling Sleep (prevent 429)")
-        _ <- Async[F].sleep(throttlingSleepSeconds.seconds)
-        _ <- LogWriter.info(s"[ShowUpdater - ${dbShowData.show_id}] 💾 Saving caption")
-        _ <- youTubeService.saveCaption(
-          videoId = dbShowData.show_id,
+        _ <- LogWriter.info(s"[ShowUpdater] 💾 Saving ${dbShowDatas.length} captions")
+        _ <- youTubeService.saveCaptions(
+          videoIds = dbShowDatas.map(_.show_id),
           captionFolderPath = Path.of(youTubeBotDBShowDatas.captionFolderPath),
           captionLanguage = youTubeBotDBShowDatas.captionLanguage
         )
-        saved <- Async[F].blocking(Files.exists(youTubeBotDBShowDatas.captionFilePath(dbShowData)))
-        _     <- LogWriter.info(
-          s"[ShowUpdater - ${dbShowData.show_id}] ${if saved then "✅ Caption saved" else "❌ No caption saved"}"
+        saved <- dbShowDatas.traverse(d =>
+          Async[F].blocking(Files.exists(youTubeBotDBShowDatas.captionFilePath(d))).map(d.show_id -> _)
         )
+        _ <- saved.traverse_ { case (id, ok) =>
+          LogWriter.info(s"[ShowUpdater - $id] ${if ok then "✅ Caption saved" else "❌ No caption saved"}")
+        }
       } yield ()
   }
 }
