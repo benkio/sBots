@@ -12,8 +12,11 @@ class YouTubeServiceMock(
     onGetYouTubeVideos: List[String] => IO[List[Video]] = _ =>
       IO.raiseError(Throwable(YouTubeServiceMock.unexpectedCall)),
     onSaveCaption: (String, Path, String) => IO[Unit] = (_, _, _) =>
-      IO.raiseError(Throwable(YouTubeServiceMock.unexpectedCall))
+      IO.raiseError(Throwable(YouTubeServiceMock.unexpectedCall)),
+    onGetAvailableVideoIds: List[String] => IO[Set[String]] = ids => IO.pure(ids.toSet)
 ) extends YouTubeService[IO] {
+  override def getAvailableVideoIds(videoIds: List[String]): IO[Set[String]] = onGetAvailableVideoIds(videoIds)
+
   override def getAllBotNameIds: IO[List[YouTubeBotIds]] = onGetAllBotNameIds
   override def getYouTubeVideos(
       videoIds: List[String]

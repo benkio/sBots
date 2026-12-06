@@ -13,6 +13,7 @@ import com.google.api.services.youtube.model.*
 import munit.*
 
 import java.nio.file.Files
+import java.nio.file.Path
 import java.nio.file.Paths
 import scala.concurrent.duration.*
 import scala.jdk.CollectionConverters.*
@@ -269,6 +270,51 @@ class ShowUpdaterSpec extends CatsEffectSuite {
   }
 
   private def showData(id: String): DBShowData = expectedDBShowData.copy(show_id = id)
+
+  private def availabilityDatas(folder: Path): YouTubeBotDBShowDatas =
+    YouTubeBotDBShowDatas(
+      botId = botId,
+      outputFilePath = outputFilePath,
+      captionFolderPath = folder.toString,
+      captionLanguage = captionLanguage,
+      dbShowDatas = List(showData("alive"), showData("gone"))
+    )
+
+  test("ShowUpdater.removeUnavailableShows removes the unavailable shows and their srt file") {
+    for {
+      folder <- IO.blocking(Files.createTempDirectory("captions"))
+      _      <- IO.blocking(Files.writeString(folder.resolve("alive.it.srt"), "alive"))
+      _      <- IO.blocking(Files.writeString(folder.resolve("gone.it.srt"), "gone"))
+      updater = ShowUpdaterImpl(
+        config = config,
+        dbLayer = dbLayerMock,
+        youTubeService = YouTubeServiceMock(onGetAvailableVideoIds = _ => IO.pure(Set("alive"))),
+        captionParser = CaptionParser[IO]()
+      )
+      result <- updater.removeUnavailableShows(List(availabilityDatas(folder)))
+    } yield {
+      assertEquals(result.flatMap(_.dbShowDatas.map(_.show_id)), List("alive"))
+      assert(Files.exists(folder.resolve("alive.it.srt")))
+      assert(!Files.exists(folder.resolve("gone.it.srt")))
+    }
+  }
+
+  test("ShowUpdater.removeUnavailableShows removes nothing when the availability check fails") {
+    for {
+      folder <- IO.blocking(Files.createTempDirectory("captions"))
+      _      <- IO.blocking(Files.writeString(folder.resolve("gone.it.srt"), "gone"))
+      updater = ShowUpdaterImpl(
+        config = config,
+        dbLayer = dbLayerMock,
+        youTubeService = YouTubeServiceMock(onGetAvailableVideoIds = _ => IO.raiseError(Throwable("boom"))),
+        captionParser = CaptionParser[IO]()
+      )
+      result <- updater.removeUnavailableShows(List(availabilityDatas(folder)))
+    } yield {
+      assertEquals(result.flatMap(_.dbShowDatas.map(_.show_id)), List("alive", "gone"))
+      assert(Files.exists(folder.resolve("gone.it.srt")))
+    }
+  }
 
   test("ShowUpdater.saveAndFetchCaption fetches the missing captions one at a time and skips the stored ones") {
     for {

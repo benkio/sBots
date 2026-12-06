@@ -166,7 +166,7 @@ object ShowUpdater {
         _ <- LogWriter.info(
           s"[ShowUpdater] Fetched ${candidateIds.flatMap(_.videoIds).length} Ids. Fetching stored DbShowData"
         )
-        storedDbShowDatas <- getStoredDbShowDatas
+        storedDbShowDatas <- getStoredDbShowDatas.flatMap(removeUnavailableShows)
         youTubeBotIds = filterCandidateIds(candidateIds, storedDbShowDatas.flatMap(_.dbShowDatas.map(_.show_id)))
         _                <- LogWriter.info(s"[ShowUpdater] ${youTubeBotIds.flatMap(_.videoIds).length} Ids to be added")
         _                <- LogWriter.debug(s"[ShowUpdater] Data to be added: ${youTubeBotIds}")
@@ -194,6 +194,36 @@ object ShowUpdater {
       if config.showConfig.runShowFetching
       then Resource.eval(updateShowFromYoutube)
       else Resource.eval(updateShowFromJsons)
+    }
+
+    /** Checks the stored shows against YouTube: the ones no longer available (deleted/private) are dropped from the
+      * result (so they get removed from the shows json when it is rewritten) and their srt caption file is deleted. If
+      * the check fails nothing is removed.
+      */
+    private[show] def removeUnavailableShows(
+        stored: List[YouTubeBotDBShowDatas]
+    ): F[List[YouTubeBotDBShowDatas]] = {
+      val storedIds = stored.flatMap(_.dbShowDatas.map(_.show_id)).distinct
+      for {
+        _              <- LogWriter.info(s"[ShowUpdater] Checking availability of ${storedIds.length} stored shows")
+        maybeAvailable <- youTubeService
+          .getAvailableVideoIds(storedIds)
+          .map(_.some)
+          .handleErrorWith(e =>
+            LogWriter.error(s"[ShowUpdater] Availability check failed, no show removed: ${e.getMessage}").as(None)
+          )
+        result <- maybeAvailable.fold(stored.pure[F])(available =>
+          stored.traverse { youTubeBotDBShowDatas =>
+            val (kept, removed) = youTubeBotDBShowDatas.dbShowDatas.partition(s => available.contains(s.show_id))
+            removed
+              .traverse_(show =>
+                LogWriter.info(s"[ShowUpdater] ❌ Unavailable show removed: ${show.show_id} ${show.show_title}") >>
+                  Async[F].delay(Files.deleteIfExists(youTubeBotDBShowDatas.captionFilePath(show)))
+              )
+              .as(youTubeBotDBShowDatas.copy(dbShowDatas = kept))
+          }
+        )
+      } yield result
     }
 
     private[show] def getStoredDbShowDatas: F[List[YouTubeBotDBShowDatas]] = {

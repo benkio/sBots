@@ -166,6 +166,8 @@ rule ShowsRefreshedFromYouTube {
     requires: not (config.run_show_caption_fetching and not config.caption_tool_available)
     -- a YouTube video id is globally unique, so ids not yet stored (across all sources) become Shows, incomplete videos are skipped, the catalogue file is
     -- rewritten sorted by id; if YouTube cannot be listed only the stored shows are kept
+    -- before that, stored shows whose video is no longer available on YouTube (deleted or private) are dropped from the
+    -- catalogue file and their caption file is deleted; if the availability check fails nothing is removed
     ensures:
         -- a source without YouTube sources (channel "@handle" or playlist id) lists no videos
         for src in ShowSource where src.youtube_sources.count > 0:

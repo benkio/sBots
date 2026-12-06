@@ -66,6 +66,9 @@ trait YouTubeService[F[_]] {
       videoIds: List[String]
   ): F[List[Video]]
   def saveCaption(videoId: String, captionFolderPath: Path, captionLanguage: String): F[Unit]
+
+  /** The subset of the given ids that are still available on YouTube (not deleted nor private). */
+  def getAvailableVideoIds(videoIds: List[String]): F[Set[String]]
 }
 
 object YouTubeService {
@@ -172,6 +175,18 @@ object YouTubeService {
         _        <- LogWriter.debug(s"[YoutubeService] request results ${videos.length}")
       } yield videos
     }
+
+    override def getAvailableVideoIds(videoIds: List[String]): F[Set[String]] =
+      videoIds
+        .grouped(maxResults)
+        .toList
+        .flatTraverse(chunk =>
+          for {
+            request  <- YouTubeRequests.createYouTubeVideoAvailabilityRequest(youTubeService, chunk, youTubeApiKey)
+            response <- Async[F].delay(request.execute())
+          } yield response.getItems().asScala.toList.map(_.getId())
+        )
+        .map(_.toSet)
 
     private def executeVideosRequest(request: YouTube#Videos#List): F[List[Video]] = for {
       _        <- LogWriter.debug(s"[YoutubeService] Execute request $request")
