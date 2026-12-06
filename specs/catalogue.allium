@@ -185,6 +185,9 @@ rule ShowsRefreshedFromYouTube {
 -- the captions are downloaded in chunks of 50 videos, one caption tool call per chunk (the tool sleeps caption_sleep before
 -- each download), for each show that YouTube lists a caption for and that has no local caption file yet; a failed
 -- chunk or video is logged and skipped
+-- a video the caption tool reports as having no caption in the source's caption_language is remembered in the source's
+-- no-caption list (noCaptions.<language>.txt next to the caption folder) and is not requested again on later runs; a
+-- failure (e.g. rate limiting) is not remembered, so that video is retried
 rule CaptionsFetched {
     when: CaptionsRequested(run)
     requires: config.run_show_caption_fetching

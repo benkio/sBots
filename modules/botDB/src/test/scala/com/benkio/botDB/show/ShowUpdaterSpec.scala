@@ -118,7 +118,7 @@ class ShowUpdaterSpec extends CatsEffectSuite {
       if inputVideoIds.forall(
         videoIds.contains
       ) && captionLanguage == inputCaptionLanguage && tempDir.toString == captionFolderPath
-      then IO.unit
+      then IO.pure(Set.empty)
       else
         IO.raiseError(
           Throwable(
@@ -322,7 +322,7 @@ class ShowUpdaterSpec extends CatsEffectSuite {
       _       <- IO.blocking(Files.writeString(folder.resolve("stored.it.srt"), "stored"))
       fetched <- Ref.of[IO, List[List[String]]](List.empty)
       service = YouTubeServiceMock(
-        onSaveCaptions = (videoIds, _, _) => fetched.update(_ :+ videoIds)
+        onSaveCaptions = (videoIds, _, _) => fetched.update(_ :+ videoIds).as(Set.empty)
       )
       updater = ShowUpdaterImpl(
         config = config,
@@ -342,6 +342,38 @@ class ShowUpdaterSpec extends CatsEffectSuite {
     } yield {
       assertEquals(chunks.map(_.length), List(ShowUpdater.captionBatchSize, 1))
       assertEquals(chunks.flatten, ids.filterNot(_ == "stored"))
+    }
+  }
+
+  test("ShowUpdater.saveAndFetchCaption remembers the shows without caption and does not request them again") {
+    for {
+      root    <- IO.blocking(Files.createTempDirectory("bot"))
+      folder  <- IO.blocking(Files.createDirectory(root.resolve("showCaptions")))
+      _       <- IO.blocking(Files.writeString(root.resolve("noCaptions.it.txt"), "old\n"))
+      fetched <- Ref.of[IO, List[List[String]]](List.empty)
+      service = YouTubeServiceMock(
+        onSaveCaptions = (ids, _, _) => fetched.update(_ :+ ids).as(ids.filter(_ == "nocap").toSet)
+      )
+      updater = ShowUpdaterImpl(
+        config = config,
+        dbLayer = dbLayerMock,
+        youTubeService = service,
+        captionParser = CaptionParser[IO]()
+      )
+      datas = YouTubeBotDBShowDatas(
+        botId = botId,
+        outputFilePath = outputFilePath,
+        captionFolderPath = folder.toString,
+        captionLanguage = captionLanguage,
+        dbShowDatas = List("old", "nocap", "other").map(showData)
+      )
+      _     <- updater.saveAndFetchCaption(datas, index = 0)
+      _     <- updater.saveAndFetchCaption(datas, index = 1)
+      calls <- fetched.get
+      file  <- IO.blocking(Files.readString(root.resolve("noCaptions.it.txt")))
+    } yield {
+      assertEquals(calls, List(List("nocap", "other"), List("other")))
+      assertEquals(file, "nocap\nold\n")
     }
   }
 }

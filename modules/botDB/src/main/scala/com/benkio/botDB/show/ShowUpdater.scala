@@ -21,6 +21,7 @@ import java.nio.charset.StandardCharsets
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.Paths
+import scala.jdk.CollectionConverters.*
 import scala.sys.process.*
 
 trait ShowUpdater[F[_]] {
@@ -334,13 +335,47 @@ object ShowUpdater {
         youTubeBotDBShowDatas: YouTubeBotDBShowDatas,
         index: Int
     ): F[Unit] = for {
-      _       <- LogWriter.info(s"[ShowUpdater - $index] 🚀 Start fetching and saving captions")
-      missing <- youTubeBotDBShowDatas.dbShowDatas.parFilterA(dbShowData =>
+      _          <- LogWriter.info(s"[ShowUpdater - $index] 🚀 Start fetching and saving captions")
+      noCaptions <- readNoCaptionIds(youTubeBotDBShowDatas)
+      withoutKnownNoCaption = youTubeBotDBShowDatas.dbShowDatas.filterNot(d => noCaptions.contains(d.show_id))
+      _ <- LogWriter.info(
+        s"[ShowUpdater - $index] ${youTubeBotDBShowDatas.dbShowDatas.length - withoutKnownNoCaption.length} shows skipped: known to have no caption"
+      )
+      missing <- withoutKnownNoCaption.parFilterA(dbShowData =>
         captionAlreadyExists(dbShowData, youTubeBotDBShowDatas).map(!_)
       )
       _ <- missing.grouped(captionBatchSize).toList.traverse_(saveCaptions(_, youTubeBotDBShowDatas))
       _ <- LogWriter.info(s"[ShowUpdater - $index] 🏁 Finish saving captions")
     } yield ()
+
+    /** The ids that yt-dlp reported without a caption in the bot language, remembered across runs so they are not
+      * requested again. One id per line, in `noCaptions.<language>.txt` next to the caption folder.
+      */
+    private def noCaptionFile(youTubeBotDBShowDatas: YouTubeBotDBShowDatas): Path =
+      Path
+        .of(youTubeBotDBShowDatas.captionFolderPath)
+        .resolveSibling(s"noCaptions.${youTubeBotDBShowDatas.captionLanguage}.txt")
+
+    private[show] def readNoCaptionIds(youTubeBotDBShowDatas: YouTubeBotDBShowDatas): F[Set[String]] =
+      Async[F].blocking {
+        val file = noCaptionFile(youTubeBotDBShowDatas)
+        if Files.exists(file) then Files.readAllLines(file).asScala.map(_.trim).filter(_.nonEmpty).toSet
+        else Set.empty[String]
+      }
+
+    private def addNoCaptionIds(youTubeBotDBShowDatas: YouTubeBotDBShowDatas, newIds: Set[String]): F[Unit] =
+      if newIds.isEmpty then Async[F].unit
+      else
+        for {
+          known <- readNoCaptionIds(youTubeBotDBShowDatas)
+          _     <- LogWriter.info(s"[ShowUpdater] ${(newIds -- known).size} new shows remembered as without caption")
+          _     <- Async[F].blocking(
+            Files.write(
+              noCaptionFile(youTubeBotDBShowDatas),
+              (known ++ newIds).toList.sorted.mkString("", "\n", "\n").getBytes(StandardCharsets.UTF_8)
+            )
+          )
+        } yield ()
 
     private def captionAlreadyExists(
         dbShowData: DBShowData,
@@ -355,12 +390,13 @@ object ShowUpdater {
 
     private def saveCaptions(dbShowDatas: List[DBShowData], youTubeBotDBShowDatas: YouTubeBotDBShowDatas): F[Unit] =
       for {
-        _ <- LogWriter.info(s"[ShowUpdater] 💾 Saving ${dbShowDatas.length} captions")
-        _ <- youTubeService.saveCaptions(
+        _             <- LogWriter.info(s"[ShowUpdater] 💾 Saving ${dbShowDatas.length} captions")
+        newNoCaptions <- youTubeService.saveCaptions(
           videoIds = dbShowDatas.map(_.show_id),
           captionFolderPath = Path.of(youTubeBotDBShowDatas.captionFolderPath),
           captionLanguage = youTubeBotDBShowDatas.captionLanguage
         )
+        _     <- addNoCaptionIds(youTubeBotDBShowDatas, newNoCaptions)
         saved <- dbShowDatas.traverse(d =>
           Async[F].blocking(Files.exists(youTubeBotDBShowDatas.captionFilePath(d))).map(d.show_id -> _)
         )

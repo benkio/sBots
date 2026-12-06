@@ -87,7 +87,7 @@ class ITYouTubeServiceSpec extends CatsEffectSuite with Constants {
       videoId  = "CQi-0VJJSSs"
       language = "it"
       youTubeService <- buildYoutubeService
-      _              <- youTubeService.saveCaptions(List(videoId), tempDir, language)
+      _              <- youTubeService.saveCaptions(List(videoId), tempDir, language).void
     } yield assert(true)
   }
   test(

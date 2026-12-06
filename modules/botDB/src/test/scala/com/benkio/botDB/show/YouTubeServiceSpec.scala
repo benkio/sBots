@@ -58,4 +58,18 @@ class YouTubeServiceSpec extends CatsEffectSuite {
       List.empty
     )
   }
+
+  test("YouTubeService.noSubtitleIds attributes the no-subtitles message to the last video id printed") {
+    val output = List(
+      "[youtube] aaaaaaaaaaa: Downloading webpage",
+      "[info] aaaaaaaaaaa: Downloading subtitles: it",
+      "[info] Writing video subtitles to: aaaaaaaaaaa.it.srt",
+      "[youtube] bbbbbbbbbb-: Downloading webpage",
+      "[info] bbbbbbbbbb-: Downloading 1 format(s): 18",
+      "[info] There are no subtitles for the requested languages",
+      "[youtube] ccccccccccc: Downloading webpage",
+      "ERROR: [youtube] ccccccccccc: HTTP Error 429"
+    )
+    assertEquals(YouTubeService.noSubtitleIds(output), Set("bbbbbbbbbb-"))
+  }
 }
