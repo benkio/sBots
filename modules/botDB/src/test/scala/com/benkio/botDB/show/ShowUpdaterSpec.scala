@@ -13,8 +13,8 @@ import com.google.api.services.youtube.model.*
 import munit.*
 
 import java.nio.file.Files
+import java.nio.file.Path
 import java.nio.file.Paths
-import scala.concurrent.duration.*
 import scala.jdk.CollectionConverters.*
 
 class ShowUpdaterSpec extends CatsEffectSuite {
@@ -114,15 +114,15 @@ class ShowUpdaterSpec extends CatsEffectSuite {
       if inputVideoIds == videoIds
       then videos.pure[IO]
       else IO.raiseError(Throwable(s"[ShowUpdaterSpec] Unexpected input video ids: $inputVideoIds")),
-    onSaveCaption = (inputVideoId, tempDir, inputCaptionLanguage) =>
-      if videoIds.exists(
-        _ == inputVideoId
+    onSaveCaptions = (inputVideoIds, tempDir, inputCaptionLanguage) =>
+      if inputVideoIds.forall(
+        videoIds.contains
       ) && captionLanguage == inputCaptionLanguage && tempDir.toString == captionFolderPath
-      then IO.unit
+      then IO.pure(Set.empty)
       else
         IO.raiseError(
           Throwable(
-            s"[ShowUpdaterSpec] Unexpected input for saveCaption. ($inputVideoId, $tempDir, $inputCaptionLanguage) ≠ (one of `$videoIds`, $captionFolderPath, $captionLanguage)"
+            s"[ShowUpdaterSpec] Unexpected input for saveCaptions. ($inputVideoIds, $tempDir, $inputCaptionLanguage) ≠ (subset of `$videoIds`, $captionFolderPath, $captionLanguage)"
           )
         )
   )
@@ -270,43 +270,116 @@ class ShowUpdaterSpec extends CatsEffectSuite {
 
   private def showData(id: String): DBShowData = expectedDBShowData.copy(show_id = id)
 
-  test("ShowUpdater.saveAndFetchCaption fetches the missing captions one at a time and skips the stored ones") {
+  private def availabilityDatas(folder: Path): YouTubeBotDBShowDatas =
+    YouTubeBotDBShowDatas(
+      botId = botId,
+      outputFilePath = outputFilePath,
+      captionFolderPath = folder.toString,
+      captionLanguage = captionLanguage,
+      dbShowDatas = List(showData("alive"), showData("gone"))
+    )
+
+  test("ShowUpdater.removeUnavailableShows removes the unavailable shows, their db row and their srt file") {
+    for {
+      folder <- IO.blocking(Files.createTempDirectory("captions"))
+      _      <- IO.blocking(Files.writeString(folder.resolve("alive.it.srt"), "alive"))
+      _      <- IO.blocking(Files.writeString(folder.resolve("gone.it.srt"), "gone"))
+      dbLayer = DBLayerMock.mock(
+        botId = botId,
+        shows = List(showData("alive"), showData("gone"))
+      )
+      updater = ShowUpdaterImpl(
+        config = config,
+        dbLayer = dbLayer,
+        youTubeService = YouTubeServiceMock(onGetAvailableVideoIds = _ => IO.pure(Set("alive"))),
+        captionParser = CaptionParser[IO]()
+      )
+      result  <- updater.removeUnavailableShows(List(availabilityDatas(folder)))
+      dbShows <- dbLayer.dbShow.getShows(botId)
+    } yield {
+      assertEquals(result.flatMap(_.dbShowDatas.map(_.show_id)), List("alive"))
+      assertEquals(dbShows.map(_.show_id), List("alive"))
+      assert(Files.exists(folder.resolve("alive.it.srt")))
+      assert(!Files.exists(folder.resolve("gone.it.srt")))
+    }
+  }
+
+  test("ShowUpdater.removeUnavailableShows removes nothing when the availability check fails") {
+    for {
+      folder <- IO.blocking(Files.createTempDirectory("captions"))
+      _      <- IO.blocking(Files.writeString(folder.resolve("gone.it.srt"), "gone"))
+      updater = ShowUpdaterImpl(
+        config = config,
+        dbLayer = dbLayerMock,
+        youTubeService = YouTubeServiceMock(onGetAvailableVideoIds = _ => IO.raiseError(Throwable("boom"))),
+        captionParser = CaptionParser[IO]()
+      )
+      result <- updater.removeUnavailableShows(List(availabilityDatas(folder)))
+    } yield {
+      assertEquals(result.flatMap(_.dbShowDatas.map(_.show_id)), List("alive", "gone"))
+      assert(Files.exists(folder.resolve("gone.it.srt")))
+    }
+  }
+
+  test("ShowUpdater.saveAndFetchCaption fetches the missing captions in chunks and skips the stored ones") {
+    val ids = "stored" :: (1 to ShowUpdater.captionBatchSize + 1).map(i => s"v$i").toList
     for {
       folder  <- IO.blocking(Files.createTempDirectory("captions"))
       _       <- IO.blocking(Files.writeString(folder.resolve("stored.it.srt"), "stored"))
-      active  <- Ref.of[IO, Int](0)
-      maximum <- Ref.of[IO, Int](0)
-      fetched <- Ref.of[IO, List[String]](List.empty)
+      fetched <- Ref.of[IO, List[List[String]]](List.empty)
       service = YouTubeServiceMock(
-        onSaveCaption = (id, _, _) =>
-          for {
-            now <- active.updateAndGet(_ + 1)
-            _   <- maximum.update(_.max(now))
-            _   <- IO.sleep(20.millis)
-            _   <- fetched.update(_ :+ id)
-            _   <- active.update(_ - 1)
-          } yield ()
+        onSaveCaptions = (videoIds, _, _) => fetched.update(_ :+ videoIds).as(Set.empty)
       )
       updater = ShowUpdaterImpl(
         config = config,
         dbLayer = dbLayerMock,
         youTubeService = service,
-        captionParser = CaptionParser[IO](),
-        captionThrottleSeconds = (0, 1)
+        captionParser = CaptionParser[IO]()
       )
       datas = YouTubeBotDBShowDatas(
         botId = botId,
         outputFilePath = outputFilePath,
         captionFolderPath = folder.toString,
         captionLanguage = captionLanguage,
-        dbShowDatas = List(showData("a"), showData("stored"), showData("b"), showData("c"))
+        dbShowDatas = ids.map(showData)
       )
-      _       <- updater.saveAndFetchCaption(datas, index = 0)
-      ids     <- fetched.get
-      highest <- maximum.get
+      _      <- updater.saveAndFetchCaption(datas, index = 0)
+      chunks <- fetched.get
     } yield {
-      assertEquals(ids, List("a", "b", "c"))
-      assertEquals(highest, 1)
+      assertEquals(chunks.map(_.length), List(ShowUpdater.captionBatchSize, 1))
+      assertEquals(chunks.flatten, ids.filterNot(_ == "stored"))
+    }
+  }
+
+  test("ShowUpdater.saveAndFetchCaption remembers the shows without caption and does not request them again") {
+    for {
+      root    <- IO.blocking(Files.createTempDirectory("bot"))
+      folder  <- IO.blocking(Files.createDirectory(root.resolve("showCaptions")))
+      _       <- IO.blocking(Files.writeString(root.resolve("noCaptions.it.txt"), "old\n"))
+      fetched <- Ref.of[IO, List[List[String]]](List.empty)
+      service = YouTubeServiceMock(
+        onSaveCaptions = (ids, _, _) => fetched.update(_ :+ ids).as(ids.filter(_ == "nocap").toSet)
+      )
+      updater = ShowUpdaterImpl(
+        config = config,
+        dbLayer = dbLayerMock,
+        youTubeService = service,
+        captionParser = CaptionParser[IO]()
+      )
+      datas = YouTubeBotDBShowDatas(
+        botId = botId,
+        outputFilePath = outputFilePath,
+        captionFolderPath = folder.toString,
+        captionLanguage = captionLanguage,
+        dbShowDatas = List("old", "nocap", "other").map(showData)
+      )
+      _     <- updater.saveAndFetchCaption(datas, index = 0)
+      _     <- updater.saveAndFetchCaption(datas, index = 1)
+      calls <- fetched.get
+      file  <- IO.blocking(Files.readString(root.resolve("noCaptions.it.txt")))
+    } yield {
+      assertEquals(calls, List(List("nocap", "other"), List("other")))
+      assertEquals(file, "nocap\nold\n")
     }
   }
 }
