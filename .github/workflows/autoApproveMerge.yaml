@@ -21,7 +21,7 @@ jobs:
     steps:
       - name: autoapprove
         id: autoapprove
-        uses: hmarr/auto-approve-action@v3
+        uses: hmarr/auto-approve-action@v4.0.0
 
       - name: Enable native auto-merge
         # Unlike a "wait N times then merge" action, GitHub's own auto-merge waits indefinitely for the required
