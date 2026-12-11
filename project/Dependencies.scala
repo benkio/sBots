@@ -58,7 +58,7 @@ object Dependencies {
     val fs2IO                 = "3.16.0"
     val googleApiClient       = "2.9.3"
     val googleHttpClient      = "2.2.0"
-    val googleOauthClient     = "1.39.0"
+    val googleOauthClient     = "1.40.0"
     val googleYouTubeApi      = "v3-rev20261204-2.9.3"
     val http4s                = "0.23.39"
     val ip4s                  = "3.8.0"
