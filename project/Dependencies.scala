@@ -87,7 +87,7 @@ object Dependencies {
     val sqlite                = "3.41.2.1"
     val telegramiumVersion    = "11.1005.0"
     val testcontainers        = "2.0.5"
-    val tuplez                = "0.4.0"
+    val tuplez                = "0.5.0"
     val typesafeConfig        = "1.4.10"
     val vault                 = "3.7.0"
   }
