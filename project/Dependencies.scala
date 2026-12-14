@@ -65,7 +65,7 @@ object Dependencies {
     val jda                   = "6.7.0"
     val kitteh                = "9.0.0"
     val laminar               = "17.2.1"
-    val llm4s                 = "1.0.0"
+    val llm4s                 = "1.1.0"
     val log4s                 = "1.10.0"
     val logEffects            = "0.20.0"
     val logbackClassic        = "1.6.8"
@@ -130,7 +130,6 @@ object Dependencies {
     val jda                   = groups.dv8tion           % "JDA"                         % versions.jda
     val kitteh                = groups.kittehIrc         % "client-lib"                  % versions.kitteh
     val llm4sCore             = groups.llm4s            %% "llm4s-core"                  % versions.llm4s
-    val llm4sCatsEffect       = groups.llm4s            %% "llm4s-effect"                % versions.llm4s
     val log4s                 = groups.log4s            %% "log4s"                       % versions.log4s
     val llm4sGemini           = groups.llm4s            %% "llm4s-gemini"                % versions.llm4s % Runtime
     val llm4sOpenAICompatible = groups.llm4s            %% "llm4s-openai-compatible"     % versions.llm4s % Runtime
@@ -181,10 +180,10 @@ object Dependencies {
     val catsStd: Seq[ModuleID]          = Seq(libs.catsEffectStd)
     val circeCoreParser: Seq[ModuleID]  = Seq(libs.circeCore, libs.circeParser)
     val http4sClientCore: Seq[ModuleID] = Seq(libs.http4sClient, libs.http4sCore)
-    val llm4s: Seq[ModuleID]   = Seq(libs.llm4sCore, libs.llm4sGemini, libs.llm4sOpenAICompatible, libs.llm4sCatsEffect)
-    val logback: Seq[ModuleID] = Seq(libs.logbackClassic, libs.logbackLogstash)
-    val logging: Seq[ModuleID] = Seq(libs.logEffectsCore, libs.logbackClassic, libs.logbackLogstash)
-    val testing: Seq[ModuleID] = Seq(libs.munit, libs.munitCatsEffect)
+    val llm4s: Seq[ModuleID]            = Seq(libs.llm4sCore, libs.llm4sGemini, libs.llm4sOpenAICompatible)
+    val logback: Seq[ModuleID]          = Seq(libs.logbackClassic, libs.logbackLogstash)
+    val logging: Seq[ModuleID]          = Seq(libs.logEffectsCore, libs.logbackClassic, libs.logbackLogstash)
+    val testing: Seq[ModuleID]          = Seq(libs.munit, libs.munitCatsEffect)
   }
 
   val ChatCoreDependencies: Seq[ModuleID] =
@@ -212,6 +211,7 @@ object Dependencies {
         libs.http4sDsl,
         libs.http4sEmberClient % groups.testScope,
         libs.http4sEmberServer % groups.testScope,
+        libs.log4s,
         libs.logEffectsFs2,
         libs.mules,
         libs.mulesCaffeine,
@@ -266,14 +266,10 @@ object Dependencies {
 
   val ChatLlmDependencies: Seq[ModuleID] =
     stacks.catsCore ++
-      stacks.circeCoreParser ++
       stacks.llm4s ++
       stacks.logging ++
       stacks.testing ++
       Seq(
-        libs.catsFree,
-        libs.doobieCore,
-        libs.doobieFree,
         libs.log4s,
         libs.pureConfigCore,
         libs.slf4jApi,
@@ -307,18 +303,19 @@ object Dependencies {
         libs.fs2IO,
         libs.http4sEmberClient,
         libs.http4sServer,
-        libs.logEffectsFs2,
         libs.loki4jLogback,
         libs.pureConfigCore,
         libs.pureConfigCron4s,
         libs.pureConfigHttp4s,
         libs.sqlite % Runtime,
+        libs.typesafeConfig,
         libs.vault
       )
 
   val BotDBDependencies: Seq[ModuleID] =
     stacks.catsCore ++
       Seq(
+        libs.catsEffectStd,
         libs.catsKernel,
         libs.circeCore,
         libs.circeParser,
@@ -330,14 +327,12 @@ object Dependencies {
         libs.googleHttpClientGson,
         libs.googleOauthClient % Runtime,
         libs.googleYouTubeApi,
-        libs.http4sCore,
         libs.logEffectsCore,
-        libs.logEffectsFs2,
         libs.logbackClassic,
         libs.logbackLogstash,
         libs.munit,
         libs.pureConfigCore,
-        libs.sqlite
+        libs.sqlite % Runtime
       )
 
   val RepliesEditorServerDependencies: Seq[ModuleID] =
