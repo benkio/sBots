@@ -44,6 +44,21 @@ jobs:
       run: |
         cd filesCheck/
         npm run test
+  # The replies editor UI is plain ES modules served by repliesEditorServer: no install, no build, just node's runner.
+  repliesEditorUiTests:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v5
+    - name: Setup Node
+      uses: actions/setup-node@v5
+      with:
+        node-version: 24
+    - name: Run the replies editor UI tests
+      run: |
+        cd modules/repliesEditorServer/
+        npm test
   # Each Scala job can be re-run on its own ("Re-run failed jobs"): a flaky one doesn't redo the others.
   scalaCheck:
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository

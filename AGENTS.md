@@ -21,7 +21,7 @@ on bot logic read the relevant spec first, and update it in the same change as t
 - `operations.allium`: runtimes, health check, stats, startup checks, generators.
 - `catalogue.allium`: the botDB job loading media and show catalogues.
 
-The replies editor (`repliesEditorServer`, `repliesEditorUI`) is deliberately not specified. A `known defect` comment in
+The replies editor (`repliesEditorServer` and its static UI) is deliberately not specified. A `known defect` comment in
 a spec marks where the code differs from the intended behavior.
 
 ## Session Expectations
