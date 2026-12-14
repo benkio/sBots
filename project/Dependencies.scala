@@ -27,8 +27,6 @@ object Dependencies {
     val llm4s             = "org.llm4s"
     val pureconfig        = "com.github.pureconfig"
     val qosLogback        = "ch.qos.logback"
-    val raquo             = "com.raquo"
-    val scalaJs           = "org.scala-js"
     val scalacheck        = "org.scalacheck"
     val scalameta         = "org.scalameta"
     val scalatest         = "org.scalatest"
@@ -37,7 +35,6 @@ object Dependencies {
     val testScope         = "test"
     val timepit           = "eu.timepit"
     val tpolecat          = "org.tpolecat"
-    val tulz              = "app.tulz"
     val typelevel         = "org.typelevel"
     val typesafe          = "com.typesafe"
     val wolfendale        = "io.github.wolfendale"
@@ -64,7 +61,6 @@ object Dependencies {
     val ip4s                  = "3.8.0"
     val jda                   = "6.7.0"
     val kitteh                = "9.0.0"
-    val laminar               = "17.2.1"
     val llm4s                 = "1.1.0"
     val log4s                 = "1.10.0"
     val logEffects            = "0.20.0"
@@ -80,14 +76,12 @@ object Dependencies {
     val scalacheck            = "1.20.0"
     val scalacheckEffectMunit = "2.1.0"
     val scalacheckGenRegexp   = "1.1.0"
-    val scalajsDom            = "2.8.1"
     val scalatest             = "3.2.16"
     val shapeless             = "2.3.10"
     val slf4j                 = "2.0.20"
     val sqlite                = "3.41.2.1"
     val telegramiumVersion    = "11.1005.0"
     val testcontainers        = "2.0.5"
-    val tuplez                = "0.4.0"
     val typesafeConfig        = "1.4.10"
     val vault                 = "3.7.0"
   }
@@ -160,16 +154,6 @@ object Dependencies {
     val testcontainers  = groups.testcontainers % "testcontainers"   % versions.testcontainers
     val typesafeConfig  = groups.typesafe       % "config"           % versions.typesafeConfig
     val vault           = groups.typelevel     %% "vault"            % versions.vault
-
-    // ScalaJS-enabled projects already append the "_sjs1" cross-version suffix via `%%`.
-    // The replies editor UI is Scala.js-only, so portability isn't needed here.
-    val laminarSjs1         = groups.raquo   %% "laminar"           % versions.laminar
-    val airstreamSjs1       = groups.raquo   %% "airstream"         % versions.laminar
-    val tuplezFullLightSjs1 = groups.tulz    %% "tuplez-full-light" % versions.tuplez
-    val scalajsDomSjs1      = groups.scalaJs %% "scalajs-dom"       % versions.scalajsDom
-    val circeCoreSjs1       = groups.circe   %% "circe-core"        % versions.circe
-    val circeGenericSjs1    = groups.circe   %% "circe-generic"     % versions.circe
-    val circeParserSjs1     = groups.circe   %% "circe-parser"      % versions.circe
   }
 
   /** Reusable dependency groups shared by the modules. Modules list only what is unique to them, so a stack upgrade
@@ -354,20 +338,6 @@ object Dependencies {
         libs.logbackClassic,
         libs.logbackLogstash
       )
-
-  val RepliesEditorUiDependencies: Def.Initialize[Seq[ModuleID]] =
-    Def.setting(
-      Seq(
-        libs.laminarSjs1,
-        libs.airstreamSjs1,
-        libs.tuplezFullLightSjs1,
-        libs.scalajsDomSjs1,
-        libs.circeCoreSjs1,
-        libs.circeGenericSjs1,
-        libs.circeParserSjs1,
-        libs.munit
-      )
-    )
 
   val IntegrationDependencies: Seq[ModuleID] =
     stacks.testing ++

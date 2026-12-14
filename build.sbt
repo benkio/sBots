@@ -119,8 +119,7 @@ lazy val sBots =
       chatDiscordAdapter,
       chatIrcAdapter,
       chatLlm,
-      repliesEditorServer,
-      repliesEditorUI
+      repliesEditorServer
     )
     .aggregate(botProjects *)
 
@@ -235,21 +234,12 @@ lazy val botDB =
     .settings(Settings.BotDBSettings)
     .dependsOn(chatCore % "compile->compile;test->test")
 
-lazy val repliesEditorUI =
-  Project("repliesEditorUI", file("modules/repliesEditorUI"))
-    .disablePlugins(sbtassembly.AssemblyPlugin)
-    .enablePlugins(ScalaJSPlugin)
-    .settings(Settings.settings *)
-    .settings(
-      Settings.RepliesEditorUI *
-    )
-
 lazy val repliesEditorServer =
   Project("repliesEditorServer", file("modules/repliesEditorServer"))
     .disablePlugins(sbtassembly.AssemblyPlugin)
     .settings(Settings.settings *)
     .settings(
-      Settings.RepliesEditorServer(repliesEditorUI)
+      Settings.RepliesEditorServer
     )
     .dependsOn(chatCore % "compile->compile;test->test")
 

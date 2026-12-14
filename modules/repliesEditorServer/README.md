@@ -2,12 +2,23 @@
 
 This module provides a **local single-page web app** to view and edit bot `*_replies.json` files, with:
 
-- A **GUI** (Scala.js + Laminar + Bootstrap)
+- A **GUI** (Preact + htm + Bootstrap, no build step)
 - A local **HTTP server** (http4s) that reads/writes the real files on disk
 - **Filename constraints** from each bot’s `*_list.json`
 - Automatic regeneration of `*_triggers.md` after a successful save
 
-The UI sources live in `modules/repliesEditorUI/` and are linked by sbt and copied into this server’s resources at build time.
+The UI is plain static ES modules in `src/main/resources/public/`, served as-is by the server: there is no bundler, no
+npm install and no transpile step. Preact and htm are vendored in `preact-htm.js` (htm 3.1.1 `preact/standalone`).
+The code is split so the logic can be tested without a browser:
+
+- `mapping.js`: raw reply JSON <-> editable form model
+- `logic.js`: pagination arithmetic and edits of an entry (pure)
+- `api.js`: `fetch` wrappers for the API below (the `fetch` function is injectable)
+- `controller.js`: editor state and actions, no DOM
+- `components.js`, `app.js`: the Preact view and the entry point
+
+Tests use Node's built-in runner and need no dependencies (Node 22+): `cd modules/repliesEditorServer && npm test`.
+CI runs them in the `repliesEditorUiTests` job.
 
 ## Run
 
@@ -43,8 +54,16 @@ On save, the server:
 
 - `GET /api/bots`
 - `GET /api/bot/{botId}/replies`
+- `GET /api/bot/{botId}/replies-chunk?offset=&limit=`
+- `POST /api/bot/{botId}/replies-filter-chunk?offset=&limit=` with body `{"message": "..."}`: the entries the bot would
+  match for that message (the filtering logic lives on the server, in chatCore's `MessageMatches`)
 - `GET /api/bot/{botId}/allowed-files`
+- `POST /api/bot/{botId}/reload`: re-read the bot's files from disk
 - `POST /api/bot/{botId}/replies`
+- `POST /api/bot/{botId}/replies/update` with body `{"index": n, "value": <reply>}`
+- `POST /api/bot/{botId}/replies/insert` with body `{"index": n, "value": <reply>}`
+- `POST /api/bot/{botId}/replies/delete` with body `{"index": n}`
+- `POST /api/bot/{botId}/replies/commit`: validate and write the files to disk
 
 ## Code layout
 

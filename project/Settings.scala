@@ -1,6 +1,4 @@
 import explicitdeps.ExplicitDepsPlugin.autoImport.*
-import org.scalajs.sbtplugin.ScalaJSPlugin
-import org.scalajs.sbtplugin.ScalaJSPlugin.autoImport.*
 import sbt.*
 import sbtassembly.AssemblyPlugin.autoImport.*
 import scoverage.ScoverageKeys.*
@@ -141,60 +139,8 @@ object Settings {
     runMigrate / fork := true
   ) ++ fullRunTask(runMigrate, Runtime, "com.benkio.botDB.Main")
 
-  def RepliesEditorServer(repliesEditorUI: ProjectReference) = Seq(
+  lazy val RepliesEditorServer = Seq(
     name                := "repliesEditorServer",
-    libraryDependencies := RepliesEditorServerDependencies,
-    Compile / resourceGenerators += Def.task {
-      val _        = (repliesEditorUI / Compile / fastLinkJS).value // ensure UI is linked before copying
-      val uiOutDir = (repliesEditorUI / Compile / fastLinkJS / scalaJSLinkerOutputDirectory).value
-      val jsFiles  = (uiOutDir ** "*.js").get()
-      val uiJs     =
-        jsFiles
-          .find(_.getName == "main.js")
-          .orElse(jsFiles.headOption)
-          .getOrElse(sys.error(s"No linked JS file found under: $uiOutDir"))
-      val targetDir = (Compile / resourceManaged).value / "public"
-      val destJs    = targetDir / "app.js"
-      IO.createDirectory(targetDir)
-      IO.copyFile(uiJs, destJs)
-      Seq(destJs)
-    }.taskValue
-  )
-
-  lazy val RepliesEditorUI = Seq(
-    name := "repliesEditorUI",
-    libraryDependencies ++= RepliesEditorUiDependencies.value,
-    scalaJSUseMainModuleInitializer := true,
-    Test / fork                     := false,
-    // sbt2-explicit-dependencies expects declared names to already carry the Scala.js
-    // "_sjs1" platform suffix, but that would double it up at resolution time (see
-    // Dependencies.scala). These are declared correctly; silence the false positive,
-    // including scala3-library_sjs1, which the Scala.js plugin pulls in transitively.
-    undeclaredCompileDependenciesFilter -= (
-      moduleFilter(name = "laminar_sjs1")
-        | moduleFilter(name = "airstream_sjs1")
-        | moduleFilter(name = "tuplez-full-light_sjs1")
-        | moduleFilter(name = "scalajs-dom_sjs1")
-        | moduleFilter(name = "circe-core_sjs1")
-        | moduleFilter(name = "circe-generic_sjs1")
-        | moduleFilter(name = "circe-parser_sjs1")
-        | moduleFilter(name = "scala3-library_sjs1")
-    ),
-    // Scala.js UI/link-time dependencies are required but reported as unused by
-    // sbt-explicit-dependencies' compile analysis; filter these specific false positives.
-    unusedCompileDependenciesFilter -= (
-      moduleFilter(name = "laminar")
-        | moduleFilter(name = "airstream")
-        | moduleFilter(name = "tuplez-full-light")
-        | moduleFilter(name = "scalajs-dom")
-        | moduleFilter(name = "circe-core")
-        | moduleFilter(name = "circe-generic")
-        | moduleFilter(name = "circe-parser")
-        | moduleFilter(name = "scala3-library")
-        | moduleFilter(name = "scala3-library_sjs1")
-        | moduleFilter(name = "scala3-library_sjs1_3")
-    ),
-    // Disable coverage instrumentation for Scala.js modules.
-    coverageEnabled := false
+    libraryDependencies := RepliesEditorServerDependencies
   )
 }
