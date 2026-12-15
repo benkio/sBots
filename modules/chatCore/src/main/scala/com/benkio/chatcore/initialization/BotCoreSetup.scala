@@ -38,7 +38,8 @@ object BotCoreSetup {
       subscriptionDraftMaxDrafts: Int = com.benkio.chatcore.SubscriptionDraftStore.defaultMaxDrafts,
       pagedListTextModeExpiry: scala.concurrent.duration.FiniteDuration =
         com.benkio.chatcore.PagedListTextStore.defaultExpiry,
-      pagedListTextModeMaxChats: Int = com.benkio.chatcore.PagedListTextStore.defaultMaxChats
+      pagedListTextModeMaxChats: Int = com.benkio.chatcore.PagedListTextStore.defaultMaxChats,
+      llmContext: com.benkio.chatcore.config.LlmContextConfig = com.benkio.chatcore.config.LlmContextConfig()
   )(using log: LogWriter[F]): Resource[F, DBLayer[F]] =
     Resource.eval(
       DBLayer.make[F](
@@ -53,7 +54,8 @@ object BotCoreSetup {
         subscriptionDraftExpiry = subscriptionDraftExpiry,
         subscriptionDraftMaxDrafts = subscriptionDraftMaxDrafts,
         pagedListTextModeExpiry = pagedListTextModeExpiry,
-        pagedListTextModeMaxChats = pagedListTextModeMaxChats
+        pagedListTextModeMaxChats = pagedListTextModeMaxChats,
+        llmContext = llmContext
       )
     )
 
@@ -71,7 +73,8 @@ object BotCoreSetup {
         pagedListTextModeExpiry = config.pagedListTextModeExpiry,
         pagedListTextModeMaxChats = config.pagedListTextModeMaxChats,
         subscriptionDraftExpiry = config.subscriptionDraftExpiry,
-        subscriptionDraftMaxDrafts = config.subscriptionDraftMaxDrafts
+        subscriptionDraftMaxDrafts = config.subscriptionDraftMaxDrafts,
+        llmContext = config.llmContext
       )
       dropboxClient <- Resource.eval(DropboxClient[F](httpClient, config.httpCache.dropbox))
       megaClient    <- Resource.eval(MegaClient[F](httpClient))
@@ -83,7 +86,8 @@ object BotCoreSetup {
         subscriptionDraftExpiry = effectiveSBotConfig.subscriptionDraftExpiry,
         subscriptionDraftMaxDrafts = effectiveSBotConfig.subscriptionDraftMaxDrafts,
         pagedListTextModeExpiry = effectiveSBotConfig.pagedListTextModeExpiry,
-        pagedListTextModeMaxChats = effectiveSBotConfig.pagedListTextModeMaxChats
+        pagedListTextModeMaxChats = effectiveSBotConfig.pagedListTextModeMaxChats,
+        llmContext = effectiveSBotConfig.llmContext
       ).evalMap(DBLayer.loadReplies[F](_, jsonDataRepository, effectiveSBotConfig))
       llmEngine <- llmDependencies.fold(Resource.pure[F, LlmEngine[F]](LlmEngine.noop[F]))(dependencies =>
         Resource

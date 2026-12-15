@@ -24,6 +24,7 @@ import com.benkio.chatcore.model.SubscriptionType
 import com.benkio.chatcore.model.Timeout
 import com.benkio.chatcore.repository.db.DBCommandReplies
 import com.benkio.chatcore.repository.db.DBLayer
+import com.benkio.chatcore.repository.db.DBLlmContext
 import com.benkio.chatcore.repository.db.DBMedia
 import com.benkio.chatcore.repository.db.DBMediaData
 import com.benkio.chatcore.repository.db.DBMessageReplies
@@ -58,7 +59,8 @@ object DBLayerMock {
       dbSubscriptionDraft: DBSubscriptionDraft[IO] = DBSubscriptionDraftMock(Ref.unsafe(Map.empty)),
       dbSubscriptionFlowPrompt: DBSubscriptionFlowPrompt[IO] = DBSubscriptionFlowPromptMock(Ref.unsafe(Map.empty)),
       dbPagedListText: DBPagedListText[IO] = DBPagedListTextMock(Ref.unsafe(Map.empty)),
-      llmSettings: LlmSettings[IO] = LlmSettings.noop[IO]
+      llmSettings: LlmSettings[IO] = LlmSettings.noop[IO],
+      dbLlmContext: DBLlmContext[IO] = DBLlmContext.noop[IO]
   ): DBLayer[IO] =
     DBLayer(
       dbTimeout = DBTimeoutMock(Ref.unsafe(timeouts), botId),
@@ -70,6 +72,7 @@ object DBLayerMock {
       dbSubscriptionFlowPrompt = dbSubscriptionFlowPrompt,
       dbPagedListText = dbPagedListText,
       llmSettings = llmSettings,
+      dbLlmContext = dbLlmContext,
       dbMessageReplies = DBMessageReplies(messageReplies),
       dbCommandReplies = DBCommandReplies(commandReplies)
     )

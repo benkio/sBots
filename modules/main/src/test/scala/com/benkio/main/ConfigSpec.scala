@@ -1,6 +1,8 @@
 package com.benkio.main
 
 import cats.effect.IO
+import cats.syntax.all.*
+import com.benkio.chatcore.config.LlmContextConfig
 import com.benkio.chatcore.llm.Persona
 import com.benkio.chatcore.Logger.logWriter
 import com.benkio.chatllm.LLMLoadingError
@@ -29,6 +31,17 @@ class ConfigSpec extends CatsEffectSuite {
       assertEquals(config.mainDB.driver, "org.sqlite.JDBC")
       assertEquals(config.mainDB.dbName, "../botDB.sqlite3")
       assertEquals(config.mainDB.url, "jdbc:sqlite:../botDB.sqlite3")
+    }
+  }
+
+  test("the bots load the shared llm-context block of application.conf") {
+    List("rphjb", "xah", "ytai", "cala", "abar", "mos", "pino", "orl", "sgar").traverse_ { bot =>
+      com.benkio.chatcore.initialization.Config.loadConfig[IO](bot).map { config =>
+        assertEquals(
+          config.llmContext,
+          LlmContextConfig(windowSize = 20, retention = 24.hours, cleanupInterval = 1.hour)
+        )
+      }
     }
   }
 

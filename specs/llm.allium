@@ -4,7 +4,8 @@
 -- Code: modules/chatCore (llm: LlmSettings; patterns/LlmCommands; the LlmEngine port and BotEngine), modules/chatLlm
 -- (LlmEngine, LlmResponder, SystemPrompt, LlmLoader, LlmReliabilitySettings and the llm4s fallback clients) and
 -- modules/main (startup wiring).
--- Tables: V13 in botDB; llm_context is legacy and unused.
+-- Tables: V13 in botDB. llm_context has the DBLlmContext repository (#1668: last-N window, lazy TTL cleanup) wired in
+-- DBLayer, but no reply reads or writes it yet: replies stay one-shot.
 --
 -- The persona files (<botid>_persona.md) and the prompt template (prompts/system.md) are read when the responder builds
 -- the single system message.
