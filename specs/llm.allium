@@ -1,11 +1,12 @@
 -- allium: 3
 -- llm.allium: the LLM replies of the bots (epic #1499): the /llm switch and the one-shot plain-text answer the active
--- responder asks the configured provider for. Replies are event-driven; no chat history is retained or sent.
+-- responder asks the configured provider for. Replies are event-driven; only the messages needed for the context window are retained (#1669), none is sent yet.
 -- Code: modules/chatCore (llm: LlmSettings; patterns/LlmCommands; the LlmEngine port and BotEngine), modules/chatLlm
 -- (LlmEngine, LlmResponder, SystemPrompt, LlmLoader, LlmReliabilitySettings and the llm4s fallback clients) and
 -- modules/main (startup wiring).
 -- Tables: V13 in botDB. llm_context has the DBLlmContext repository (#1668: last-N window, lazy TTL cleanup) wired in
--- DBLayer, but no reply reads or writes it yet: replies stay one-shot.
+-- DBLayer. #1669: the engine writes it (the triggering message and the delivered reply), but no reply reads it yet:
+-- replies stay one-shot.
 --
 -- The persona files (<botid>_persona.md) and the prompt template (prompts/system.md) are read when the responder builds
 -- the single system message.
@@ -108,11 +109,28 @@ rule LlmCommandIrcUsage {
 -- The engine has a single LLM entry point. It runs after, and outside, the request processing timeout, only for a
 -- handled request the reactive part left unanswered and that passes the message, chat timeout and /llm switch filters.
 -- The active responder builds one system message from the persona and system prompt, sends the single message as the
--- user prompt, and asks the configured provider once. No conversation history is read or written.
+-- user prompt, and asks the configured provider once. No conversation history is read.
 rule LlmEntryPointAsksProvider {
     when: LlmEntryPointReached(request)
     requires: request.outcome = handled
     ensures: LlmProviderAsked(request)
+}
+
+-- #1669: only what builds the context window is retained, and only for chats where the LLM is on (the guard above
+-- passed): the message that triggers the LLM call (its text or caption, role user) is stored when the provider is
+-- about to be asked, and the reply that was delivered (role assistant) right after delivery. A blank text, a blank
+-- completion, a message answered by the reactive part and a chat with the switch off store nothing. The message id is
+-- never used (IRC has none), so the three platforms are stored alike. Storing is best effort: a failure is logged and
+-- never blocks the reply.
+rule LlmContextRecordsTrigger {
+    when: LlmEntryPointReached(request)
+    requires: request.outcome = handled
+    ensures: LlmContextMessageStored(request: request, role: user)
+}
+
+rule LlmContextRecordsReply {
+    when: LlmReplyDelivered(request, text)
+    ensures: LlmContextMessageStored(request: request, role: assistant)
 }
 
 -- #1618: immediately before asking the provider, the engine calls the platform typing action. Telegram shows the typing
@@ -197,6 +215,7 @@ surface LlmEntryPointSurface {
         LlmProviderAsked(request)
         LlmProviderAnswered(request, text)
         LlmReplyDelivered(request, text)
+        LlmContextMessageStored(request, role)
         LlmEntryPointFailed(request)
 }
 

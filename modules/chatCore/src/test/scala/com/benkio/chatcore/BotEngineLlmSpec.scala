@@ -6,8 +6,11 @@ import com.benkio.chatcore.llm.LlmSettings
 import com.benkio.chatcore.mocks.FakePlatformAdapter
 import com.benkio.chatcore.model.reply.Text
 import com.benkio.chatcore.model.ChatId
+import com.benkio.chatcore.model.Mention
 import com.benkio.chatcore.model.Message
 import com.benkio.chatcore.model.MessageId
+import com.benkio.chatcore.model.Platform
+import com.benkio.chatcore.repository.db.DBLlmContext
 import munit.CatsEffectSuite
 
 /** The LLM section of the [[BotEngine]]: it asks the [[LlmEngine]] only for the messages the reactive part left
@@ -170,5 +173,113 @@ class BotEngineLlmSpec extends CatsEffectSuite with BotEngineFixtures {
       assertEquals(result, Right(()))
       assertEquals(sent, List.empty)
     }
+  }
+
+  // Retained context (#1669) ///////////////////////////////////////////////
+
+  private final case class Stored(chatId: ChatId, role: String, content: String)
+
+  /** A context repository that keeps what the engine appends. */
+  private def recordingContext: IO[(DBLlmContext[IO], Ref[IO, List[Stored]])] =
+    Ref.of[IO, List[Stored]](List.empty).map { stored =>
+      val context = new DBLlmContext[IO] {
+        override def append(chatId: ChatId, role: String, content: String): IO[Unit] =
+          stored.update(_ :+ Stored(chatId, role, content))
+        override def window(chatId: ChatId): IO[List[DBLlmContext.Entry]] = IO.pure(List.empty)
+        override def deleteOlderThan(epochSeconds: Long): IO[Int]         = IO.pure(0)
+      }
+      (context, stored)
+    }
+
+  private def recordedFor(msg: Message, llmEnabled: Boolean = true, answer: Option[Text] = Some(Text("llm answer"))) =
+    for {
+      (context, stored) <- recordingContext
+      (llm, _)          <- recordingLlm(answer)
+      adapter           <- FakePlatformAdapter(capabilities = slashCommands)
+      engine = engineWith(
+        llmEngine = Some(llm),
+        llmSettings = if llmEnabled then llmOn else LlmSettings.noop[IO],
+        dbLlmContext = context
+      )
+      _       <- engine.onMessage(msg)(using adapter)
+      recoded <- stored.get
+    } yield recoded
+
+  test("the triggering message and the reply are recorded, in this order, with their roles") {
+    recordedFor(msg = message("something else")).map(recorded =>
+      assertEquals(
+        recorded.map(s => (s.role, s.content)),
+        List(("user", "something else"), ("assistant", "llm answer"))
+      )
+    )
+  }
+
+  test("Telegram shape: a private message with a message id is recorded") {
+    recordedFor(msg = message("hi", Some(MessageId("42")))).map(recorded =>
+      assertEquals(recorded.map(_.content), List("hi", "llm answer"))
+    )
+  }
+
+  test("Discord shape: a mention in a guild channel is recorded") {
+    val msg = message("hey bot", Some(MessageId("9"))).copy(
+      chatId = ChatId(Platform.Discord, "chan"),
+      chatType = "guild",
+      mentions = List(Mention(name = Some("EngineBot")))
+    )
+    recordedFor(msg = msg).map(recorded =>
+      assertEquals(
+        recorded.map(s => (s.chatId.platform, s.content)),
+        List((Platform.Discord, "hey bot"), (Platform.Discord, "llm answer"))
+      )
+    )
+  }
+
+  test("IRC shape: no message id, called by name in a channel, is recorded") {
+    val msg = message("EngineBot: hello").copy(
+      chatId = ChatId(Platform.Irc, "#chan"),
+      chatType = "channel",
+      authorId = Some("nick"),
+      messageId = None
+    )
+    recordedFor(msg = msg).map(recorded =>
+      assertEquals(
+        recorded.map(s => (s.chatId.platform, s.content)),
+        List((Platform.Irc, "EngineBot: hello"), (Platform.Irc, "llm answer"))
+      )
+    )
+  }
+
+  test("a chat with the LLM off records nothing") {
+    recordedFor(msg = message("something else"), llmEnabled = false).map(recorded => assertEquals(recorded, List.empty))
+  }
+
+  test("a message not addressed to the bot in a group chat records nothing") {
+    recordedFor(msg = message("chatter").copy(chatType = "group")).map(recorded => assertEquals(recorded, List.empty))
+  }
+
+  test("a message answered by the reactive part records nothing") {
+    recordedFor(msg = message("ciao")).map(recorded => assertEquals(recorded, List.empty))
+  }
+
+  test("an LLM with nothing to say records only the triggering message") {
+    recordedFor(msg = message("something else"), answer = None).map(recorded =>
+      assertEquals(recorded.map(s => (s.role, s.content)), List(("user", "something else")))
+    )
+  }
+
+  test("a failing context repository never blocks the reply") {
+    val failingContext = new DBLlmContext[IO] {
+      override def append(chatId: ChatId, role: String, content: String): IO[Unit] =
+        IO.raiseError(new RuntimeException("db down"))
+      override def window(chatId: ChatId): IO[List[DBLlmContext.Entry]] = IO.pure(List.empty)
+      override def deleteOlderThan(epochSeconds: Long): IO[Int]         = IO.pure(0)
+    }
+    for {
+      (llm, _) <- recordingLlm(Some(Text("llm answer")))
+      adapter  <- FakePlatformAdapter(capabilities = slashCommands)
+      engine = engineWith(llmEngine = Some(llm), llmSettings = llmOn, dbLlmContext = failingContext)
+      _    <- engine.onMessage(message("something else"))(using adapter)
+      sent <- adapter.sent.get
+    } yield assertEquals(sent.map(_.replyValue), List(Text("llm answer")))
   }
 }

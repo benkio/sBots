@@ -15,6 +15,7 @@ import com.benkio.chatcore.model.reply.ReplyBundleMessage
 import com.benkio.chatcore.model.reply.ReplyValue
 import com.benkio.chatcore.model.reply.Text
 import com.benkio.chatcore.model.reply.TextReply
+import com.benkio.chatcore.model.ChatId
 import com.benkio.chatcore.model.Message
 import com.benkio.chatcore.model.MessageType
 import com.benkio.chatcore.model.PlatformCapabilities
@@ -143,6 +144,9 @@ class BotEngine[F[_]: Async: LogWriter](
 
   /** Asks the LLM for a text and delivers it: [[Outcome.LLMReplied]] when it answered, the given outcome otherwise. A
     * failing LLM is logged and counts as no answer, so a provider outage never fails the handling of a message.
+    *
+    * Only what builds the context window is retained (#1669), and only for chats where the LLM is on (the guard): the
+    * message that triggers the LLM call and the reply delivered for it. The message id is not used, IRC has none.
     */
   private def llmReply(msg: Message, outcome: Outcome)(using platform: PlatformAdapter[F]): F[Outcome] =
     LlmMessageFiltering
@@ -150,14 +154,27 @@ class BotEngine[F[_]: Async: LogWriter](
       .ifM(
         delivery
           .sendTyping(msg)
+          *> recordContext(chatId = msg.chatId, role = BotEngine.LlmContextRole.User, content = msg.getContent)
           *> llm.reply(msg),
         Option.empty[Text].pure[F]
       )
       .handleErrorWith(error => LogWriter.error(s"[LlmEngine] The LLM failed, no reply: ${error.getMessage}").as(None))
       .flatMap(
         _.fold(outcome.pure[F])(text =>
-          (delivery.deliver(text, msg, replyToMessage = true) *> postComputation(msg)).as(Outcome.LLMReplied)
+          (delivery.deliver(text, msg, replyToMessage = true) *>
+            recordContext(chatId = msg.chatId, role = BotEngine.LlmContextRole.Assistant, content = Some(text.value)) *>
+            postComputation(msg)).as(Outcome.LLMReplied)
         )
+      )
+
+  /** Stores a message of the context window. A failure is logged only: the context must never block a reply. */
+  private def recordContext(chatId: ChatId, role: String, content: Option[String]): F[Unit] =
+    content
+      .filter(_.trim.nonEmpty)
+      .traverse_(c =>
+        dbLayer.dbLlmContext
+          .append(chatId = chatId, role = role, content = c)
+          .handleErrorWith(e => LogWriter.error(s"[LlmEngine] The LLM context was not recorded: $e"))
       )
 
   private def logStats(outcome: Outcome, start: FiniteDuration)(using platform: PlatformAdapter[F]): F[Unit] =
@@ -225,6 +242,12 @@ class BotEngine[F[_]: Async: LogWriter](
 }
 
 object BotEngine {
+
+  /** The roles of the retained LLM context messages. */
+  private[chatcore] object LlmContextRole {
+    val User: String      = "user"
+    val Assistant: String = "assistant"
+  }
 
   final case class RequestTimedOut(timeout: FiniteDuration)
       extends Throwable(s"the request processing timed out after $timeout")

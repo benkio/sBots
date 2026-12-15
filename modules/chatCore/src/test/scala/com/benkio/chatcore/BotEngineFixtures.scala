@@ -21,6 +21,7 @@ import com.benkio.chatcore.model.Message
 import com.benkio.chatcore.model.MessageId
 import com.benkio.chatcore.model.PlatformCapabilities
 import com.benkio.chatcore.model.SBotInfo
+import com.benkio.chatcore.repository.db.DBLlmContext
 import com.benkio.chatcore.repository.db.DBProcessedMessage
 import com.benkio.chatcore.Logger.given
 import com.benkio.chatcore.TestIds
@@ -77,7 +78,8 @@ trait BotEngineFixtures { self: munit.Assertions =>
       processedMessages: DBProcessedMessage[IO] = DBLayerMock.DBProcessedMessageMock(Ref.unsafe(Set.empty)),
       notifier: Notifier[IO] = Notifier.noop[IO],
       llmEngine: Option[LlmEngine[IO]] = None,
-      llmSettings: LlmSettings[IO] = LlmSettings.noop[IO]
+      llmSettings: LlmSettings[IO] = LlmSettings.noop[IO],
+      dbLlmContext: DBLlmContext[IO] = DBLlmContext.noop[IO]
   ): BotEngine[IO] = new BotEngine[IO](
     sBotConfig = config,
     dbLayer = DBLayerMock.mock(
@@ -85,7 +87,8 @@ trait BotEngineFixtures { self: munit.Assertions =>
       messageReplies = messageReplies,
       commandReplies = commandReplies,
       processedMessages = processedMessages,
-      llmSettings = llmSettings
+      llmSettings = llmSettings,
+      dbLlmContext = dbLlmContext
     ),
     filteringMatchesMessages = (_, _) => IO.pure(filter),
     postComputation = postComputation,
