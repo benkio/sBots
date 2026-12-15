@@ -5,6 +5,8 @@ import cats.effect.Clock
 import cats.effect.Sync
 import cats.syntax.all.*
 import com.benkio.chatcore.config.SBotConfig
+import com.benkio.chatcore.llm.ContextMessage
+import com.benkio.chatcore.llm.ContextRole
 import com.benkio.chatcore.messagefiltering.*
 import com.benkio.chatcore.model.reply.MarkdownFile
 import com.benkio.chatcore.model.reply.MediaFile
@@ -154,26 +156,45 @@ class BotEngine[F[_]: Async: LogWriter](
       .ifM(
         delivery
           .sendTyping(msg)
-          *> recordContext(chatId = msg.chatId, role = BotEngine.LlmContextRole.User, content = msg.getContent)
-          *> llm.reply(msg),
+          *> readContext(msg.chatId).flatMap(context =>
+            recordContext(chatId = msg.chatId, role = ContextRole.User, content = msg.getContent) *>
+              llm.reply(msg, context)
+          ),
         Option.empty[Text].pure[F]
       )
       .handleErrorWith(error => LogWriter.error(s"[LlmEngine] The LLM failed, no reply: ${error.getMessage}").as(None))
       .flatMap(
         _.fold(outcome.pure[F])(text =>
           (delivery.deliver(text, msg, replyToMessage = true) *>
-            recordContext(chatId = msg.chatId, role = BotEngine.LlmContextRole.Assistant, content = Some(text.value)) *>
+            recordContext(chatId = msg.chatId, role = ContextRole.Assistant, content = Some(text.value)) *>
             postComputation(msg)).as(Outcome.LLMReplied)
         )
       )
 
+  /** The window of the messages before the current one (#1670): read before the current message is stored, each one cut
+    * to the configured size. A failure is logged and gives no context: it must never block a reply.
+    */
+  private def readContext(chatId: ChatId): F[List[ContextMessage]] = {
+    val maxChars = sBotConfig.llmContext.messageMaxChars
+    dbLayer.dbLlmContext
+      .window(chatId)
+      .map(
+        _.flatMap(entry =>
+          ContextRole.fromId(entry.role).map(role => ContextMessage(role, entry.content.take(maxChars)))
+        )
+      )
+      .handleErrorWith(e =>
+        LogWriter.error(s"[LlmEngine] The LLM context was not read: $e").as(List.empty[ContextMessage])
+      )
+  }
+
   /** Stores a message of the context window. A failure is logged only: the context must never block a reply. */
-  private def recordContext(chatId: ChatId, role: String, content: Option[String]): F[Unit] =
+  private def recordContext(chatId: ChatId, role: ContextRole, content: Option[String]): F[Unit] =
     content
       .filter(_.trim.nonEmpty)
       .traverse_(c =>
         dbLayer.dbLlmContext
-          .append(chatId = chatId, role = role, content = c)
+          .append(chatId = chatId, role = role.id, content = c)
           .handleErrorWith(e => LogWriter.error(s"[LlmEngine] The LLM context was not recorded: $e"))
       )
 
@@ -242,12 +263,6 @@ class BotEngine[F[_]: Async: LogWriter](
 }
 
 object BotEngine {
-
-  /** The roles of the retained LLM context messages. */
-  private[chatcore] object LlmContextRole {
-    val User: String      = "user"
-    val Assistant: String = "assistant"
-  }
 
   final case class RequestTimedOut(timeout: FiniteDuration)
       extends Throwable(s"the request processing timed out after $timeout")

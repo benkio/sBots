@@ -39,7 +39,7 @@ class ConfigSpec extends CatsEffectSuite {
       com.benkio.chatcore.initialization.Config.loadConfig[IO](bot).map { config =>
         assertEquals(
           config.llmContext,
-          LlmContextConfig(windowSize = 20, retention = 24.hours, cleanupInterval = 1.hour)
+          LlmContextConfig(windowSize = 10, retention = 24.hours, cleanupInterval = 1.hour, messageMaxChars = 500)
         )
       }
     }

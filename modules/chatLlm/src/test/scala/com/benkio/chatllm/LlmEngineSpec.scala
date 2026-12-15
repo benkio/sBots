@@ -2,6 +2,7 @@ package com.benkio.chatllm
 
 import cats.effect.kernel.Ref
 import cats.effect.IO
+import com.benkio.chatcore.llm.ContextMessage
 import com.benkio.chatcore.llm.Persona
 import com.benkio.chatcore.model.reply.Text
 import com.benkio.chatcore.model.ChatId
@@ -23,7 +24,7 @@ class LlmEngineSpec extends CatsEffectSuite {
   private def recordingResponder(answer: Text): IO[(LlmResponder[IO], Ref[IO, List[(Persona, Message)]])] =
     Ref.of[IO, List[(Persona, Message)]](List.empty).map { asked =>
       val responder = new LlmResponder[IO] {
-        override def respond(persona: Persona, msg: Message): IO[Text] =
+        override def respond(persona: Persona, msg: Message, context: List[ContextMessage]): IO[Text] =
           asked.update(_ :+ (persona -> msg)).as(answer)
       }
       (responder, asked)
@@ -33,7 +34,7 @@ class LlmEngineSpec extends CatsEffectSuite {
     for {
       (responder, asked) <- recordingResponder(Text("hi"))
       persona = Persona("Sei il bot di prova.")
-      reply    <- LlmEngine.LlmEngineImpl[IO](responder, persona).reply(msg)
+      reply    <- LlmEngine.LlmEngineImpl[IO](responder, persona).reply(msg, List.empty)
       askedFor <- asked.get
     } yield {
       assertEquals(reply, Some(Text("hi")))
@@ -44,7 +45,7 @@ class LlmEngineSpec extends CatsEffectSuite {
   test("the engine has nothing to say when the provider text is blank") {
     for {
       (responder, _) <- recordingResponder(Text("   "))
-      reply          <- LlmEngine.LlmEngineImpl[IO](responder, Persona("Sei il bot di prova.")).reply(msg)
+      reply          <- LlmEngine.LlmEngineImpl[IO](responder, Persona("Sei il bot di prova.")).reply(msg, List.empty)
     } yield assertEquals(reply, None)
   }
 }

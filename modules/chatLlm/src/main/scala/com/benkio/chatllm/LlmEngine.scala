@@ -4,6 +4,7 @@ import cats.effect.Async
 import cats.effect.Resource
 import cats.syntax.all.*
 import cats.Functor
+import com.benkio.chatcore.llm.ContextMessage
 import com.benkio.chatcore.llm.LlmDependencies
 import com.benkio.chatcore.llm.Persona
 import com.benkio.chatcore.model.reply.Text
@@ -41,7 +42,7 @@ object LlmEngine {
 
   private[chatllm] final case class LlmEngineImpl[F[_]: Functor](responder: LlmResponder[F], persona: Persona)
       extends CoreLlmEngine[F] {
-    override def reply(msg: Message): F[Option[Text]] =
-      responder.respond(persona, msg).map(text => Some(text).filter(_.value.trim.nonEmpty))
+    override def reply(msg: Message, context: List[ContextMessage]): F[Option[Text]] =
+      responder.respond(persona, msg, context).map(text => Some(text).filter(_.value.trim.nonEmpty))
   }
 }

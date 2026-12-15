@@ -2,6 +2,9 @@ package com.benkio.chatcore
 
 import cats.effect.kernel.Ref
 import cats.effect.IO
+import com.benkio.chatcore.config.LlmContextConfig
+import com.benkio.chatcore.llm.ContextMessage
+import com.benkio.chatcore.llm.ContextRole
 import com.benkio.chatcore.llm.LlmSettings
 import com.benkio.chatcore.mocks.FakePlatformAdapter
 import com.benkio.chatcore.model.reply.Text
@@ -29,7 +32,7 @@ class BotEngineLlmSpec extends CatsEffectSuite with BotEngineFixtures {
   private def recordingLlm(answer: Option[Text]): IO[(LlmEngine[IO], Ref[IO, List[String]])] =
     Ref.of[IO, List[String]](List.empty).map { asked =>
       val llm = new LlmEngine[IO] {
-        override def reply(msg: Message): IO[Option[Text]] =
+        override def reply(msg: Message, context: List[ContextMessage]): IO[Option[Text]] =
           asked.update(_ :+ msg.text.getOrElse("")).as(answer)
       }
       (llm, asked)
@@ -55,7 +58,7 @@ class BotEngineLlmSpec extends CatsEffectSuite with BotEngineFixtures {
       adapter     <- FakePlatformAdapter(capabilities = slashCommands)
       typingAtAsk <- Ref.of[IO, List[Int]](List.empty)
       llm = new LlmEngine[IO] {
-        override def reply(msg: Message): IO[Option[Text]] =
+        override def reply(msg: Message, context: List[ContextMessage]): IO[Option[Text]] =
           adapter.typings.get.flatMap { count =>
             typingAtAsk.update(_ :+ count).as(Some(Text("llm answer")))
           }
@@ -162,7 +165,8 @@ class BotEngineLlmSpec extends CatsEffectSuite with BotEngineFixtures {
 
   test("a failing LLM is swallowed: nothing is sent and the message is still handled") {
     val failing = new LlmEngine[IO] {
-      override def reply(msg: Message): IO[Option[Text]] = IO.raiseError(new RuntimeException("llm down"))
+      override def reply(msg: Message, context: List[ContextMessage]): IO[Option[Text]] =
+        IO.raiseError(new RuntimeException("llm down"))
     }
     for {
       adapter <- FakePlatformAdapter(capabilities = slashCommands)
@@ -185,8 +189,9 @@ class BotEngineLlmSpec extends CatsEffectSuite with BotEngineFixtures {
       val context = new DBLlmContext[IO] {
         override def append(chatId: ChatId, role: String, content: String): IO[Unit] =
           stored.update(_ :+ Stored(chatId, role, content))
-        override def window(chatId: ChatId): IO[List[DBLlmContext.Entry]] = IO.pure(List.empty)
-        override def deleteOlderThan(epochSeconds: Long): IO[Int]         = IO.pure(0)
+        override def window(chatId: ChatId): IO[List[DBLlmContext.Entry]] =
+          stored.get.map(_.filter(_.chatId == chatId).map(s => DBLlmContext.Entry(s.role, s.content, 0L)))
+        override def deleteOlderThan(epochSeconds: Long): IO[Int] = IO.pure(0)
       }
       (context, stored)
     }
@@ -281,5 +286,74 @@ class BotEngineLlmSpec extends CatsEffectSuite with BotEngineFixtures {
       _    <- engine.onMessage(message("something else"))(using adapter)
       sent <- adapter.sent.get
     } yield assertEquals(sent.map(_.replyValue), List(Text("llm answer")))
+  }
+
+  // Context window (#1670) /////////////////////////////////////////////////
+
+  /** An LLM that records the context window it is given on each call. */
+  private def contextRecordingLlm: IO[(LlmEngine[IO], Ref[IO, List[List[ContextMessage]]])] =
+    Ref.of[IO, List[List[ContextMessage]]](List.empty).map { seen =>
+      val llm = new LlmEngine[IO] {
+        override def reply(msg: Message, context: List[ContextMessage]): IO[Option[Text]] =
+          seen.update(_ :+ context).as(Some(Text(s"answer to ${msg.text.getOrElse("")}")))
+      }
+      (llm, seen)
+    }
+
+  test("the LLM gets the previous messages, oldest first, and never the current one") {
+    for {
+      (context, _) <- recordingContext
+      (llm, seen)  <- contextRecordingLlm
+      adapter      <- FakePlatformAdapter(capabilities = slashCommands)
+      engine = engineWith(llmEngine = Some(llm), llmSettings = llmOn, dbLlmContext = context)
+      _        <- engine.onMessage(message("first"))(using adapter)
+      _        <- engine.onMessage(message("second"))(using adapter)
+      contexts <- seen.get
+    } yield assertEquals(
+      contexts,
+      List(
+        List.empty,
+        List(ContextMessage(ContextRole.User, "first"), ContextMessage(ContextRole.Assistant, "answer to first"))
+      )
+    )
+  }
+
+  test("each message of the context is cut to the configured size") {
+    for {
+      (context, _) <- recordingContext
+      (llm, seen)  <- contextRecordingLlm
+      adapter      <- FakePlatformAdapter(capabilities = slashCommands)
+      engine = engineWith(
+        llmEngine = Some(llm),
+        llmSettings = llmOn,
+        dbLlmContext = context,
+        config = sBotConfig.copy(llmContext = LlmContextConfig(messageMaxChars = 4))
+      )
+      _        <- engine.onMessage(message("abcdefgh"))(using adapter)
+      _        <- engine.onMessage(message("second"))(using adapter)
+      contexts <- seen.get
+    } yield assertEquals(
+      contexts.last,
+      List(ContextMessage(ContextRole.User, "abcd"), ContextMessage(ContextRole.Assistant, "answ"))
+    )
+  }
+
+  test("a context that cannot be read gives an empty window and the reply is still sent") {
+    val unreadable = new DBLlmContext[IO] {
+      override def append(chatId: ChatId, role: String, content: String): IO[Unit] = IO.unit
+      override def window(chatId: ChatId): IO[List[DBLlmContext.Entry]] = IO.raiseError(new RuntimeException("db down"))
+      override def deleteOlderThan(epochSeconds: Long): IO[Int]         = IO.pure(0)
+    }
+    for {
+      (llm, seen) <- contextRecordingLlm
+      adapter     <- FakePlatformAdapter(capabilities = slashCommands)
+      engine = engineWith(llmEngine = Some(llm), llmSettings = llmOn, dbLlmContext = unreadable)
+      _        <- engine.onMessage(message("something else"))(using adapter)
+      sent     <- adapter.sent.get
+      contexts <- seen.get
+    } yield {
+      assertEquals(contexts, List(List.empty[ContextMessage]))
+      assertEquals(sent.map(_.replyValue), List(Text("answer to something else")))
+    }
   }
 }

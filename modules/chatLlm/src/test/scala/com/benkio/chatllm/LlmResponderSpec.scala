@@ -1,6 +1,8 @@
 package com.benkio.chatllm
 
 import cats.effect.IO
+import com.benkio.chatcore.llm.ContextMessage
+import com.benkio.chatcore.llm.ContextRole
 import com.benkio.chatcore.llm.Persona
 import com.benkio.chatcore.model.reply.Text
 import com.benkio.chatcore.model.ChatId
@@ -15,6 +17,7 @@ import org.llm4s.llmconnect.model.CompletionOptions
 import org.llm4s.llmconnect.model.Conversation
 import org.llm4s.llmconnect.model.StreamedChunk
 import org.llm4s.llmconnect.model.SystemMessage
+import org.llm4s.llmconnect.model.UserMessage
 import org.llm4s.llmconnect.LLMClient
 import org.llm4s.metrics.MetricsCollector
 import org.llm4s.reliability.ReliabilityConfig
@@ -35,7 +38,7 @@ class LlmResponderSpec extends CatsEffectSuite {
     text = Some("hello")
   )
 
-  private val systemPrompt = SystemPrompt("PERSONA: {{persona}}\nMESSAGGIO: {{message}}")
+  private val systemPrompt = SystemPrompt("PERSONA: {{persona}}\nCONTESTO: {{context}}\nMESSAGGIO: {{message}}")
 
   private val config = ReliabilityConfig(retryPolicy = RetryPolicy.noRetry, deadline = None)
 
@@ -68,7 +71,7 @@ class LlmResponderSpec extends CatsEffectSuite {
   test("the provider gets one system message with the rendered prompt and no development instruction") {
     val client = new RecordingClient("ciao")
     for {
-      reply <- responder(client).respond(persona, message)
+      reply <- responder(client).respond(persona, message, List.empty)
       asked = client.asked
     } yield {
       assertEquals(reply, Text("ciao"))
@@ -90,8 +93,22 @@ class LlmResponderSpec extends CatsEffectSuite {
 
   test("the provider text is returned verbatim, even when it looks like the old envelope") {
     val envelope = """{"action":"silent","text":""}"""
-    responder(new RecordingClient(envelope)).respond(persona, message).map { reply =>
+    responder(new RecordingClient(envelope)).respond(persona, message, List.empty).map { reply =>
       assertEquals(reply, Text(envelope))
     }
+  }
+
+  test("the context window reaches the system message and the user prompt stays the message alone") {
+    val client = new RecordingClient("ciao")
+    responder(client)
+      .respond(persona, message, List(ContextMessage(ContextRole.User, "before")))
+      .map { _ =>
+        val system = client.asked.flatMap(_.messages.collectFirst { case SystemMessage(text) => text })
+        assert(system.exists(_.contains("CONTESTO: utente: before")), system.toString)
+        assertEquals(
+          client.asked.map(_.messages.collect { case u: UserMessage => u.content }),
+          Some(List("hello"))
+        )
+      }
   }
 }

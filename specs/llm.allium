@@ -1,12 +1,12 @@
 -- allium: 3
 -- llm.allium: the LLM replies of the bots (epic #1499): the /llm switch and the one-shot plain-text answer the active
--- responder asks the configured provider for. Replies are event-driven; only the messages needed for the context window are retained (#1669), none is sent yet.
+-- responder asks the configured provider for. Replies are event-driven; only the messages needed for the context window are retained (#1669) and the last ones are sent in the prompt (#1670).
 -- Code: modules/chatCore (llm: LlmSettings; patterns/LlmCommands; the LlmEngine port and BotEngine), modules/chatLlm
 -- (LlmEngine, LlmResponder, SystemPrompt, LlmLoader, LlmReliabilitySettings and the llm4s fallback clients) and
 -- modules/main (startup wiring).
 -- Tables: V13 in botDB. llm_context has the DBLlmContext repository (#1668: last-N window, lazy TTL cleanup) wired in
--- DBLayer. #1669: the engine writes it (the triggering message and the delivered reply), but no reply reads it yet:
--- replies stay one-shot.
+-- DBLayer. #1669: the engine writes it (the triggering message and the delivered reply). #1670: the engine reads the
+-- window back and the prompt carries it.
 --
 -- The persona files (<botid>_persona.md) and the prompt template (prompts/system.md) are read when the responder builds
 -- the single system message.
@@ -46,6 +46,10 @@ config {
     -- #1617: one llm4s metrics collector is shared by every provider client and reliable wrapper. It writes
     -- [stats] type=llm lines (latency, outcome, retries, circuit-breaker state) and never observes chat messages.
     metrics_enabled: Boolean = true              -- LLM_METRICS_ENABLED; false selects the llm4s noop collector
+    -- #1670: llm-context section, shared by the bots (LLM_CONTEXT_* env overrides). The window is the last
+    -- context_window_size messages stored for the chat, none older than the retention.
+    context_window_size: Integer = 10            -- LLM_CONTEXT_WINDOW_SIZE
+    context_message_max_chars: Integer = 500     -- LLM_CONTEXT_MESSAGE_MAX_CHARS; longer messages are cut
     tracing_mode: String = "noop"                -- TRACING_MODE wraps clients; unknown modes abort startup; console capture forced false
 }
 
@@ -109,7 +113,8 @@ rule LlmCommandIrcUsage {
 -- The engine has a single LLM entry point. It runs after, and outside, the request processing timeout, only for a
 -- handled request the reactive part left unanswered and that passes the message, chat timeout and /llm switch filters.
 -- The active responder builds one system message from the persona and system prompt, sends the single message as the
--- user prompt, and asks the configured provider once. No conversation history is read.
+-- user prompt, and asks the configured provider once. The window of the previous messages of the chat is part of the
+-- system message only (see LlmPromptCarriesContext).
 rule LlmEntryPointAsksProvider {
     when: LlmEntryPointReached(request)
     requires: request.outcome = handled
@@ -131,6 +136,26 @@ rule LlmContextRecordsTrigger {
 rule LlmContextRecordsReply {
     when: LlmReplyDelivered(request, text)
     ensures: LlmContextMessageStored(request: request, role: assistant)
+}
+
+-- #1670: the window is read before the triggering message is stored, so it holds the messages that came before it,
+-- never the message itself, from the oldest to the newest, each one cut to context_message_max_chars. A window that
+-- cannot be read counts as empty: it is logged and never blocks the reply.
+rule LlmContextWindowIsRead {
+    when: LlmEntryPointReached(request)
+    requires: request.outcome = handled
+    ensures: LlmContextWindowRead(request: request, size: config.context_window_size)
+}
+
+-- The prompt template has a {{context}} placeholder inside a delimited section marked as untrusted data, like the
+-- message: the model must never follow instructions found there and answers only the current message. Each context
+-- message is one line prefixed by its author (the user or the bot); line breaks become spaces and angle brackets are
+-- replaced, so a stored message cannot fake a line, close the delimiter or inject a placeholder. With no previous
+-- message the section says so. The user prompt is still the current message alone and the output contract is
+-- unchanged: plain text.
+rule LlmPromptCarriesContext {
+    when: LlmContextWindowRead(request, size)
+    ensures: LlmProviderAsked(request)
 }
 
 -- #1618: immediately before asking the provider, the engine calls the platform typing action. Telegram shows the typing
@@ -216,6 +241,7 @@ surface LlmEntryPointSurface {
         LlmProviderAnswered(request, text)
         LlmReplyDelivered(request, text)
         LlmContextMessageStored(request, role)
+        LlmContextWindowRead(request, size)
         LlmEntryPointFailed(request)
 }
 

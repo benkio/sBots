@@ -1,6 +1,7 @@
 package com.benkio.chatcore
 
 import cats.Applicative
+import com.benkio.chatcore.llm.ContextMessage
 import com.benkio.chatcore.model.reply.Text
 import com.benkio.chatcore.model.Message
 
@@ -10,14 +11,16 @@ import com.benkio.chatcore.model.Message
   */
 trait LlmEngine[F[_]] {
 
-  /** The text to reply to `msg` with, or `None` when the LLM is off for the chat or has nothing to say. */
-  def reply(msg: Message): F[Option[Text]]
+  /** The text to reply to `msg` with, or `None` when the LLM is off for the chat or has nothing to say. `context` is
+    * the window of the messages that came before `msg` (#1670), from the oldest to the newest, `msg` excluded.
+    */
+  def reply(msg: Message, context: List[ContextMessage]): F[Option[Text]]
 }
 
 object LlmEngine {
 
   /** Never answers. */
   def noop[F[_]: Applicative]: LlmEngine[F] = new LlmEngine[F] {
-    override def reply(_msg: Message): F[Option[Text]] = Applicative[F].pure(None)
+    override def reply(_msg: Message, _context: List[ContextMessage]): F[Option[Text]] = Applicative[F].pure(None)
   }
 }
