@@ -2,6 +2,7 @@ package com.benkio.chatllm
 
 import cats.effect.Async
 import cats.syntax.all.*
+import com.benkio.chatcore.llm.ContextMessage
 import com.benkio.chatcore.llm.Persona
 import com.benkio.chatcore.messagefiltering.*
 import com.benkio.chatcore.model.reply.Text
@@ -14,14 +15,14 @@ import org.llm4s.llmconnect.model.Conversation
   */
 trait LlmResponder[F[_]] {
 
-  /** The answer to send for `msg`, playing the `persona` */
-  def respond(persona: Persona, msg: Message): F[Text]
+  /** The answer to send for `msg`, playing the `persona`; `context` is the window of the messages before `msg`. */
+  def respond(persona: Persona, msg: Message, context: List[ContextMessage]): F[Text]
 }
 
 object LlmResponder {
 
-  /** The active responder: asks the configured providers with the persona, system prompt and the single message, then
-    * returns the provider's plain text.
+  /** The active responder: asks the configured providers with the persona, system prompt, the context window and the
+    * message, then returns the provider's plain text.
     */
   def apply[F[_]: Async](clients: LlmFallbackClients, systemPrompt: SystemPrompt)(using
       log: LogWriter[F]
@@ -41,7 +42,7 @@ object LlmResponder {
   )(using log: LogWriter[F])
       extends LlmResponder[F] {
 
-    override def respond(persona: Persona, msg: Message): F[Text] = {
+    override def respond(persona: Persona, msg: Message, context: List[ContextMessage]): F[Text] = {
       val content                       = msg.getContent.getOrElse("")
       val conversation: F[Conversation] = Async[F]
         .fromEither(
@@ -50,7 +51,8 @@ object LlmResponder {
               systemPrompt = systemPrompt.render(
                 persona = persona.text,
                 maxChars = maxChars,
-                message = content
+                message = content,
+                context = context
               ),
               userPrompt = content
             )
