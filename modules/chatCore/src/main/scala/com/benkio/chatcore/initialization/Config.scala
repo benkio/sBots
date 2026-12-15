@@ -2,6 +2,7 @@ package com.benkio.chatcore.initialization
 
 import cats.*
 import cats.implicits.*
+import com.benkio.chatcore.config.LlmContextConfig
 import com.benkio.chatcore.config.SBotConfig
 import com.benkio.chatcore.config.StartupCheckConfig
 import com.benkio.chatcore.PagedListTextStore
@@ -19,7 +20,8 @@ final case class Config(
     pagedListTextModeExpiry: FiniteDuration = PagedListTextStore.defaultExpiry,
     pagedListTextModeMaxChats: Int = PagedListTextStore.defaultMaxChats,
     subscriptionDraftExpiry: FiniteDuration = SubscriptionDraftStore.defaultExpiry,
-    subscriptionDraftMaxDrafts: Int = SubscriptionDraftStore.defaultMaxDrafts
+    subscriptionDraftMaxDrafts: Int = SubscriptionDraftStore.defaultMaxDrafts,
+    llmContext: LlmContextConfig = LlmContextConfig()
 ) derives ConfigReader
 final case class DBConfig(
     driver: String,

@@ -162,7 +162,7 @@ flowchart TD
   `LlmResponder.apply`, which composes the persona and system prompt, sends the single message as the user prompt and
   asks the configured providers.
 - *Settings.* `LlmSettings` is a chatCore port implemented by `DBLlmSettings` and wired per bot through `BotCoreSetup`;
-  only the per-chat on/off switch is stored. The `llm_context` table is legacy and unused.
+  only the per-chat on/off switch is stored. The `llm_context` table has the `DBLlmContext` repository (last-N window, lazy TTL cleanup) in the `DBLayer`, not yet used by the replies.
 - *Data read.* The `<id>_persona.md` files and `modules/chatLlm/src/main/resources/prompts/system.md` form the system
   message sent to the provider.
 - *Reliability.* The `llm4s.reliability` block of `application.conf` supplies every retry, deadline, circuit-breaker and

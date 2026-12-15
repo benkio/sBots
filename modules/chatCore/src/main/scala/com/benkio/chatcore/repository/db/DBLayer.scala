@@ -2,6 +2,7 @@ package com.benkio.chatcore.repository.db
 
 import cats.effect.Async
 import cats.implicits.*
+import com.benkio.chatcore.config.LlmContextConfig
 import com.benkio.chatcore.config.SBotConfig
 import com.benkio.chatcore.llm.LlmSettings
 import com.benkio.chatcore.model.reply.ReplyBundleCommand
@@ -25,6 +26,7 @@ final case class DBLayer[F[_]](
     dbSubscriptionFlowPrompt: DBSubscriptionFlowPrompt[F],
     dbPagedListText: DBPagedListText[F],
     llmSettings: LlmSettings[F],
+    dbLlmContext: DBLlmContext[F],
     dbMessageReplies: DBMessageReplies = DBMessageReplies.empty,
     dbCommandReplies: DBCommandReplies = DBCommandReplies.empty
 )
@@ -52,7 +54,8 @@ object DBLayer {
       subscriptionDraftExpiry: FiniteDuration = SubscriptionDraftStore.defaultExpiry,
       subscriptionDraftMaxDrafts: Int = SubscriptionDraftStore.defaultMaxDrafts,
       pagedListTextModeExpiry: FiniteDuration = PagedListTextStore.defaultExpiry,
-      pagedListTextModeMaxChats: Int = PagedListTextStore.defaultMaxChats
+      pagedListTextModeMaxChats: Int = PagedListTextStore.defaultMaxChats,
+      llmContext: LlmContextConfig = LlmContextConfig()
   )(using log: LogWriter[F]): F[DBLayer[F]] = {
     for {
       dbMedia <- DBMedia[F](transactor)
@@ -63,6 +66,7 @@ object DBLayer {
       )
       dbShow = DBShow(transactor)
       dbProcessedMessage <- DBProcessedMessage[F](transactor)
+      dbLlmContext       <- DBLlmContext[F](transactor, botId, llmContext)
     } yield DBLayer[F](
       dbTimeout = dbTimeout,
       dbSubscription = dbSubscription,
@@ -70,6 +74,7 @@ object DBLayer {
       dbShow = dbShow,
       dbProcessedMessage = dbProcessedMessage,
       llmSettings = DBLlmSettings[F](transactor, botId),
+      dbLlmContext = dbLlmContext,
       dbSubscriptionDraft =
         DBSubscriptionDraft[F](transactor, botId, subscriptionDraftExpiry, subscriptionDraftMaxDrafts),
       dbSubscriptionFlowPrompt =

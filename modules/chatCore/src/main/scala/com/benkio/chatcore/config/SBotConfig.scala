@@ -29,7 +29,8 @@ case class SBotConfig(
     pagedListTextModeExpiry: FiniteDuration,
     pagedListTextModeMaxChats: Int,
     subscriptionDraftExpiry: FiniteDuration,
-    subscriptionDraftMaxDrafts: Int
+    subscriptionDraftMaxDrafts: Int,
+    llmContext: LlmContextConfig
 ) {
   def triggerFilename: String      = triggersFilePath.getFileName.toString
   def instructionsFilename: String = instructionsFilePath.getFileName.toString
@@ -87,7 +88,8 @@ object SBotConfig {
     pagedListTextModeExpiry = PagedListTextStore.defaultExpiry,
     pagedListTextModeMaxChats = PagedListTextStore.defaultMaxChats,
     subscriptionDraftExpiry = SubscriptionDraftStore.defaultExpiry,
-    subscriptionDraftMaxDrafts = SubscriptionDraftStore.defaultMaxDrafts
+    subscriptionDraftMaxDrafts = SubscriptionDraftStore.defaultMaxDrafts,
+    llmContext = LlmContextConfig()
   )
 
   /** The config of a bot from its info: every file is named after the bot id and the bot name. */
@@ -149,7 +151,8 @@ object SBotConfig {
       pagedListTextModeExpiry = PagedListTextStore.defaultExpiry,
       pagedListTextModeMaxChats = PagedListTextStore.defaultMaxChats,
       subscriptionDraftExpiry = SubscriptionDraftStore.defaultExpiry,
-      subscriptionDraftMaxDrafts = SubscriptionDraftStore.defaultMaxDrafts
+      subscriptionDraftMaxDrafts = SubscriptionDraftStore.defaultMaxDrafts,
+      llmContext = LlmContextConfig()
     )
   }
 }
