@@ -143,7 +143,9 @@ Per bot configuration (`main.<botId>.startup-check` in `modules/main/src/main/re
 ### LLM replies
 
 The LLM replies run on LLM4s. The active responder asks the configured provider once and delivers its plain text; the
-per-chat switch (`/llm on|off|status`, stored in `llm_chat_settings`) guards the call. No chat history is sent or stored.
+per-chat switch (`/llm on|off|status`, stored in `llm_chat_settings`) guards the call. Only for the chats where it is on, the message that triggers the call and the reply are stored in
+`llm_context` (#1669); the last `llm-context.window-size` messages before the current one (default 10, each cut to
+`message-max-chars`, none older than `retention`) go in the system prompt as untrusted data (#1670).
 Spec: `specs/llm.allium`.
 
 ```mermaid

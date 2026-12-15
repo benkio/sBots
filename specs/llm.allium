@@ -1,6 +1,7 @@
 -- allium: 3
--- llm.allium: the LLM replies of the bots (epic #1499): the /llm switch and the one-shot plain-text answer the active
--- responder asks the configured provider for. Replies are event-driven; only the messages needed for the context window are retained (#1669) and the last ones are sent in the prompt (#1670).
+-- llm.allium: the LLM replies of the bots (epic #1499): the /llm switch and the plain-text answer the active responder
+-- asks the configured provider for, with one provider call per reply. Replies are event-driven; only the messages needed
+-- for the context window are retained (#1669) and the last ones are sent in the prompt (#1670).
 -- Code: modules/chatCore (llm: LlmSettings; patterns/LlmCommands; the LlmEngine port and BotEngine), modules/chatLlm
 -- (LlmEngine, LlmResponder, SystemPrompt, LlmLoader, LlmReliabilitySettings and the llm4s fallback clients) and
 -- modules/main (startup wiring).
