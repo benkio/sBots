@@ -59,7 +59,7 @@ object Dependencies {
     val googleYouTubeApi      = "v3-rev20261204-2.9.4"
     val http4s                = "0.23.39"
     val ip4s                  = "3.8.0"
-    val jda                   = "6.7.0"
+    val jda                   = "6.8.0"
     val kitteh                = "9.0.0"
     val llm4s                 = "1.1.0"
     val log4s                 = "1.10.0"
