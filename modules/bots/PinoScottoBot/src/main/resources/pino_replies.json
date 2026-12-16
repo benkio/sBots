@@ -3902,7 +3902,10 @@
       "TextTrigger" : {
         "triggers" : [
           {
-            "StringTextTriggerValue" : "otorino"
+            "RegexTextTriggerValue" : {
+              "trigger" : "\\botorino\\b",
+              "regexLength" : 7
+            }
           }
         ]
       }
