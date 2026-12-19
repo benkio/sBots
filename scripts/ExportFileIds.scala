@@ -3,7 +3,7 @@
 //> using dep "io.circe::circe-core:0.14.17"
 //> using dep "io.circe::circe-parser:0.14.17"
 //> using dep "org.xerial:sqlite-jdbc:3.55.0.0"
-//> using dep "org.scalameta::munit:1.3.6"
+//> using dep "org.scalameta::munit:1.3.7"
 
 /** Export the file references accumulated in a downloaded production DB back into the per-bot list JSONs.
   *
