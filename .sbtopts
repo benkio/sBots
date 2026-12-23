@@ -6,3 +6,5 @@
 -J-Xss8M
 # Use the G1 Garbage Collector
 -J-XX:+UseG1GC
+# Silence the JDK 24+ restricted-method warning from JLine loading its native library
+-J--enable-native-access=ALL-UNNAMED

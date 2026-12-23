@@ -78,6 +78,7 @@ addCommandAlias("integrationLiveNetworkTests", "integration/mUnitLiveNetworkTest
 // Data Entry Aliases
 addCommandAlias("abarAddData", "ABarberoBot/runMain com.benkio.ABarberoBot.ABarberoBotMainDataEntry")
 addCommandAlias("xahAddData", "XahLeeBot/runMain com.benkio.XahLeeBot.XahLeeBotMainDataEntry")
+addCommandAlias("calaAddData", "CalandroBot/runMain com.benkio.CalandroBot.CalandroBotMainDataEntry")
 addCommandAlias("mosAddData", "M0sconiBot/runMain com.benkio.M0sconiBot.M0sconiBotMainDataEntry")
 addCommandAlias("ytaiAddData", "YouTuboAncheI0Bot/runMain com.benkio.YouTuboAncheI0Bot.YouTuboAncheI0BotMainDataEntry")
 addCommandAlias(
