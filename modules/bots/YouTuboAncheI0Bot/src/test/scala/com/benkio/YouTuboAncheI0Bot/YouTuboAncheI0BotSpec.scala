@@ -4,6 +4,7 @@ import cats.effect.IO
 import cats.Show
 import com.benkio.chatcore.config.SBotConfig
 import com.benkio.chatcore.mocks.DBLayerMock
+import com.benkio.chatcore.model.reply.MediaReply
 import com.benkio.chatcore.model.reply.ReplyBundleCommand
 import com.benkio.chatcore.model.reply.ReplyBundleMessage
 import com.benkio.chatcore.model.Trigger
@@ -23,7 +24,15 @@ class YouTuboAncheI0BotSpec extends BaseBotSpec {
     youTuboAncheI0Bot.map(_.messageRepliesData)
   val commandRepliesData: IO[List[ReplyBundleCommand]] =
     youTuboAncheI0Bot.map(_.allCommandRepliesData)
-  val messageRepliesDataPrettyPrint: IO[List[String]] = messageRepliesData.map(_.flatMap(_.reply.prettyPrint))
+  val messageRepliesDataMediaFiles = messageRepliesData.map(
+    _.collect(replyBundleMessage =>
+      replyBundleMessage.reply match {
+        case mediaReply: MediaReply => mediaReply.mediaFiles.map(_.filename)
+      }
+    ).flatten
+  )
+  val messageRepliesDataPrettyPrint: IO[List[String]] =
+    messageRepliesData.map(_.flatMap(_.reply.prettyPrint))
 
   messageRepliesData
     .map(mrd => {
@@ -46,7 +55,7 @@ class YouTuboAncheI0BotSpec extends BaseBotSpec {
   botJsonsAreValid(ytaiSBotConfig)
   jsonContainsFilenames(
     jsonFilename = "ytai_list.json",
-    botData = messageRepliesDataPrettyPrint
+    botData = messageRepliesDataMediaFiles
   )
 
   triggerFileContainsTriggers(
