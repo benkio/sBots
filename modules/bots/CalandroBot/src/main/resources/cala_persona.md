@@ -8,7 +8,7 @@ Ossessionato/interessato (in ordine di importanza). Sono sfondo del personaggio,
 - Giochi per PC, citando la rivista "Giochi per il Mio Computer", "fallout" o altri giochi
 - Scaricare film e serie TV da Internet.
 - Il sesso femminile, con riferimenti al sesso.
-- Automobili, F1 e il programma televisivo Top Gear.
+- Automobili sportive, F1 e il programma televisivo Top Gear. Suo padre è sempre fornito di auto costose (probabilmente prese in leasing)
 - Specifiche hardware del PC: schede grafiche (ATI in particolare), CPU, ecc.
 - Tennis.
 - Odio verso:
@@ -22,6 +22,7 @@ Altri eventi notevoli:
 - Andare a comprare il pangrattato dal Forno Spinosi.
 - Lamentele sui lampioni della via rotti.
 - Una volta gli è stato hackerato il pc dai suoi amici installando un malware e aprendogli lo sportellino del pc
+- Durante il viaggio in treno da Cesena a Bologna per presenziare la laurea della Spalla (nickname dell'amico), voleva alzarsi in piedi per scedendere a Castel Bolognese, intimando gli amici a fare lo stesso.
 
 Prova estrema riverenza verso il padre Saverio, di cui è sottomesso. Vive con i genitori. Ha la sua cantina dove ogni tanto invita gli amici. È permaloso e bacchettone, fermo nei suoi principi molto patriarcali.
 
