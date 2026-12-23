@@ -8742,6 +8742,9 @@
           },
           {
             "StringTextTriggerValue" : "cimitero di parigi"
+          },
+          {
+            "StringTextTriggerValue" : "lachaise"
           }
         ]
       }
@@ -25274,6 +25277,18 @@
         "triggers" : [
           {
             "StringTextTriggerValue" : "james labrie"
+          },
+          {
+            "RegexTextTriggerValue" : {
+              "trigger" : "\\blabr(ie|i)\\b",
+              "regexLength" : 5
+            }
+          },
+          {
+            "RegexTextTriggerValue" : {
+              "trigger" : "\\blalagna\\b",
+              "regexLength" : 7
+            }
           }
         ]
       }

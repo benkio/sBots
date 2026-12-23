@@ -2652,6 +2652,9 @@
           },
           {
             "StringTextTriggerValue" : "uccellino"
+          },
+          {
+            "StringTextTriggerValue" : "diamantino"
           }
         ]
       }
@@ -9858,7 +9861,10 @@
       "TextTrigger" : {
         "triggers" : [
           {
-            "StringTextTriggerValue" : "ho spinto a bere"
+            "RegexTextTriggerValue" : {
+              "trigger" : "\\bspin[tg]o a bere",
+              "regexLength" : 13
+            }
           },
           {
             "StringTextTriggerValue" : "un bicchiere tira l'altro"
