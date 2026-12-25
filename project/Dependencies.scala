@@ -47,7 +47,7 @@ object Dependencies {
     val catsEffectTime        = "0.4.0"
     val catsEffectVersion     = "3.7.1"
     val circe                 = "0.14.17"
-    val cron4s                = "0.8.2"
+    val cron4s                = "0.8.3"
     val doobie                = "1.0.0-RC12"
     val flyway                = "13.15.0"
     val fs2Core               = "3.16.0"
