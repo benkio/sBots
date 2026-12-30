@@ -28263,6 +28263,9 @@
           },
           {
             "StringTextTriggerValue" : "miliardi di uomini"
+          },
+          {
+            "StringTextTriggerValue" : "ma che dico?"
           }
         ]
       }
@@ -37322,10 +37325,16 @@
       "TextTrigger" : {
         "triggers" : [
           {
-            "StringTextTriggerValue" : "l'ultimo l'è un altro"
+            "RegexTextTriggerValue" : {
+              "trigger" : "l'è un[' ]?altro",
+              "regexLength" : 21
+            }
           },
           {
-            "StringTextTriggerValue" : "qualcun altro è l'ultimo"
+            "RegexTextTriggerValue" : {
+              "trigger" : "qualcun[' ]altro è l'ultimo",
+              "regexLength" : 23
+            }
           }
         ]
       }
