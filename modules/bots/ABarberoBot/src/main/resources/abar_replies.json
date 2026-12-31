@@ -7,12 +7,6 @@
             "StringTextTriggerValue" : "herr hitler"
           },
           {
-            "RegexTextTriggerValue" : {
-              "trigger" : "anti[- ]?comunis",
-              "regexLength" : 13
-            }
-          },
-          {
             "StringTextTriggerValue" : "campi di concentramento"
           },
           {
@@ -156,13 +150,77 @@
       "TextTrigger" : {
         "triggers" : [
           {
-            "StringTextTriggerValue" : "fare amicizia"
-          },
-          {
             "RegexTextTriggerValue" : {
               "trigger" : "anti[- /]?comunist[eai]",
               "regexLength" : 13
             }
+          }
+        ]
+      }
+    },
+    "reply" : {
+      "MediaReply" : {
+        "mediaFiles" : [
+          {
+            "GifFile" : {
+              "filepath" : "abar_GermaniaPaeseUtileGif.mp4",
+              "replyToMessage" : false
+            }
+          },
+          {
+            "VideoFile" : {
+              "filepath" : "abar_GermaniaPaeseUtile.mp4",
+              "replyToMessage" : false
+            }
+          },
+          {
+            "Mp3File" : {
+              "filepath" : "abar_GermaniaPaeseUtile.mp3",
+              "replyToMessage" : false
+            }
+          },
+          {
+            "MarkdownFile" : {
+              "filepath" : "abar_GermaniaPaeseUtile.md",
+              "replyToMessage" : false
+            }
+          },
+          {
+            "GifFile" : {
+              "filepath" : "abar_AmiciziaConHitlerGif.mp4",
+              "replyToMessage" : false
+            }
+          },
+          {
+            "VideoFile" : {
+              "filepath" : "abar_AmiciziaConHitler.mp4",
+              "replyToMessage" : false
+            }
+          },
+          {
+            "Mp3File" : {
+              "filepath" : "abar_AmiciziaConHitler.mp3",
+              "replyToMessage" : false
+            }
+          },
+          {
+            "MarkdownFile" : {
+              "filepath" : "abar_AmiciziaConHitler.md",
+              "replyToMessage" : false
+            }
+          }
+        ],
+        "replyToMessage" : false
+      }
+    },
+    "matcher" : "ContainsOnce"
+  },
+  {
+    "trigger" : {
+      "TextTrigger" : {
+        "triggers" : [
+          {
+            "StringTextTriggerValue" : "fare amicizia"
           }
         ]
       }
