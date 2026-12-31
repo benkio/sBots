@@ -449,13 +449,26 @@ function applyPlan(state, args, planOverride) {
       }
     }
 
-    const targetCandidates = state.replies.filter(
+    let targetCandidates = state.replies.filter(
       bundle =>
         !isPlaceholder(bundle) &&
         triggersOf(bundle).some(trigger =>
           trigger.toLowerCase().includes(merge.match.toLowerCase())
         )
     );
+    if (targetCandidates.length > 1) {
+      // Narrow to bundles already referencing this base, then to an exact trigger match.
+      const sameBase = targetCandidates.filter(bundle =>
+        mediaOf(bundle).some(filename => baseOf(filename, state.botId) === merge.base)
+      );
+      if (sameBase.length > 0) targetCandidates = sameBase;
+      if (targetCandidates.length > 1) {
+        const exact = targetCandidates.filter(bundle =>
+          triggersOf(bundle).some(trigger => trigger.toLowerCase() === merge.match.toLowerCase())
+        );
+        if (exact.length > 0) targetCandidates = exact;
+      }
+    }
 
     if (targetCandidates.length !== 1) {
       const details = targetCandidates.map(bundle => `[${triggersOf(bundle).join(" | ")}]`).join("; ");
