@@ -4,6 +4,67 @@
       "TextTrigger" : {
         "triggers" : [
           {
+            "StringTextTriggerValue" : "herr hitler"
+          },
+          {
+            "RegexTextTriggerValue" : {
+              "trigger" : "anti[- ]?comunis",
+              "regexLength" : 13
+            }
+          },
+          {
+            "StringTextTriggerValue" : "campi di concentramento"
+          },
+          {
+            "StringTextTriggerValue" : "in cui ha sbattuto"
+          },
+          {
+            "StringTextTriggerValue" : "paese utile"
+          },
+          {
+            "StringTextTriggerValue" : "tutto sommato"
+          }
+        ]
+      }
+    },
+    "reply" : {
+      "MediaReply" : {
+        "mediaFiles" : [
+          {
+            "GifFile" : {
+              "filepath" : "abar_GermaniaPaeseUtileGif.mp4",
+              "replyToMessage" : false
+            }
+          },
+          {
+            "VideoFile" : {
+              "filepath" : "abar_GermaniaPaeseUtile.mp4",
+              "replyToMessage" : false
+            }
+          },
+          {
+            "Mp3File" : {
+              "filepath" : "abar_GermaniaPaeseUtile.mp3",
+              "replyToMessage" : false
+            }
+          },
+          {
+            "MarkdownFile" : {
+              "filepath" : "abar_GermaniaPaeseUtile.md",
+              "replyToMessage" : false
+            }
+          }
+        ],
+        "replyToMessage" : false
+      }
+    },
+    "matcher" : "ContainsOnce"
+  },
+  {
+    "trigger" : {
+      "TextTrigger" : {
+        "triggers" : [
+          {
             "StringTextTriggerValue" : "hitler"
           }
         ]
@@ -57,6 +118,30 @@
           {
             "GifFile" : {
               "filepath" : "abar_HitlerAvevaRagioneGif.mp4",
+              "replyToMessage" : false
+            }
+          },
+          {
+            "GifFile" : {
+              "filepath" : "abar_GermaniaPaeseUtileGif.mp4",
+              "replyToMessage" : false
+            }
+          },
+          {
+            "VideoFile" : {
+              "filepath" : "abar_GermaniaPaeseUtile.mp4",
+              "replyToMessage" : false
+            }
+          },
+          {
+            "Mp3File" : {
+              "filepath" : "abar_GermaniaPaeseUtile.mp3",
+              "replyToMessage" : false
+            }
+          },
+          {
+            "MarkdownFile" : {
+              "filepath" : "abar_GermaniaPaeseUtile.md",
               "replyToMessage" : false
             }
           }
@@ -282,14 +367,14 @@
             }
           },
           {
-            "MarkdownFile" : {
-              "filepath" : "abar_FrancescoMussolini.md",
+            "VideoFile" : {
+              "filepath" : "abar_FincheCEMussolini.mp4",
               "replyToMessage" : false
             }
           },
           {
-            "VideoFile" : {
-              "filepath" : "abar_FincheCEMussolini.mp4",
+            "MarkdownFile" : {
+              "filepath" : "abar_FrancescoMussolini.md",
               "replyToMessage" : false
             }
           },
@@ -312,12 +397,6 @@
             }
           },
           {
-            "MarkdownFile" : {
-              "filepath" : "abar_Mussolini.md",
-              "replyToMessage" : false
-            }
-          },
-          {
             "VideoFile" : {
               "filepath" : "abar_FrancescoMussolini.mp4",
               "replyToMessage" : false
@@ -332,6 +411,12 @@
           {
             "GifFile" : {
               "filepath" : "abar_FrancescoMussoliniGif.mp4",
+              "replyToMessage" : false
+            }
+          },
+          {
+            "MarkdownFile" : {
+              "filepath" : "abar_Mussolini.md",
               "replyToMessage" : false
             }
           }
@@ -355,8 +440,8 @@
       "MediaReply" : {
         "mediaFiles" : [
           {
-            "GifFile" : {
-              "filepath" : "abar_PeccatiGif.mp4",
+            "MarkdownFile" : {
+              "filepath" : "abar_Peccati.md",
               "replyToMessage" : false
             }
           },
@@ -379,14 +464,14 @@
             }
           },
           {
-            "MarkdownFile" : {
-              "filepath" : "abar_Peccati.md",
+            "Mp3File" : {
+              "filepath" : "abar_MasturbazioneFemminile.mp3",
               "replyToMessage" : false
             }
           },
           {
-            "Mp3File" : {
-              "filepath" : "abar_MasturbazioneFemminile.mp3",
+            "GifFile" : {
+              "filepath" : "abar_MasturbazioneFemminileGif.mp4",
               "replyToMessage" : false
             }
           },
@@ -398,7 +483,7 @@
           },
           {
             "GifFile" : {
-              "filepath" : "abar_MasturbazioneFemminileGif.mp4",
+              "filepath" : "abar_PeccatiGif.mp4",
               "replyToMessage" : false
             }
           }
@@ -1025,25 +1110,7 @@
         "mediaFiles" : [
           {
             "Mp3File" : {
-              "filepath" : "abar_Kraft.mp3",
-              "replyToMessage" : false
-            }
-          },
-          {
-            "Mp3File" : {
               "filepath" : "abar_VonHohenheim.mp3",
-              "replyToMessage" : false
-            }
-          },
-          {
-            "Mp3File" : {
-              "filepath" : "abar_Haushofer.mp3",
-              "replyToMessage" : false
-            }
-          },
-          {
-            "MarkdownFile" : {
-              "filepath" : "abar_Kraft.md",
               "replyToMessage" : false
             }
           },
@@ -1055,7 +1122,25 @@
           },
           {
             "MarkdownFile" : {
+              "filepath" : "abar_Kraft.md",
+              "replyToMessage" : false
+            }
+          },
+          {
+            "Mp3File" : {
+              "filepath" : "abar_Haushofer.mp3",
+              "replyToMessage" : false
+            }
+          },
+          {
+            "MarkdownFile" : {
               "filepath" : "abar_Haushofer.md",
+              "replyToMessage" : false
+            }
+          },
+          {
+            "Mp3File" : {
+              "filepath" : "abar_Kraft.mp3",
               "replyToMessage" : false
             }
           }
@@ -1665,8 +1750,14 @@
       "MediaReply" : {
         "mediaFiles" : [
           {
-            "Mp3File" : {
-              "filepath" : "abar_Ecco.mp3",
+            "MarkdownFile" : {
+              "filepath" : "abar_Ecco2.md",
+              "replyToMessage" : false
+            }
+          },
+          {
+            "MarkdownFile" : {
+              "filepath" : "abar_Ecco3.md",
               "replyToMessage" : false
             }
           },
@@ -1683,14 +1774,8 @@
             }
           },
           {
-            "MarkdownFile" : {
-              "filepath" : "abar_Ecco2.md",
-              "replyToMessage" : false
-            }
-          },
-          {
-            "MarkdownFile" : {
-              "filepath" : "abar_Ecco3.md",
+            "Mp3File" : {
+              "filepath" : "abar_Ecco.mp3",
               "replyToMessage" : false
             }
           },
@@ -2134,14 +2219,20 @@
       "MediaReply" : {
         "mediaFiles" : [
           {
-            "Mp3File" : {
-              "filepath" : "abar_Homines.mp3",
+            "MarkdownFile" : {
+              "filepath" : "abar_Yersinia.md",
               "replyToMessage" : false
             }
           },
           {
             "MarkdownFile" : {
               "filepath" : "abar_Homines.md",
+              "replyToMessage" : false
+            }
+          },
+          {
+            "Mp3File" : {
+              "filepath" : "abar_Culagium.mp3",
               "replyToMessage" : false
             }
           },
@@ -2159,25 +2250,19 @@
           },
           {
             "Mp3File" : {
-              "filepath" : "abar_Yersinia.mp3",
-              "replyToMessage" : false
-            }
-          },
-          {
-            "MarkdownFile" : {
-              "filepath" : "abar_Yersinia.md",
-              "replyToMessage" : false
-            }
-          },
-          {
-            "Mp3File" : {
-              "filepath" : "abar_Culagium.mp3",
+              "filepath" : "abar_Homines.mp3",
               "replyToMessage" : false
             }
           },
           {
             "MarkdownFile" : {
               "filepath" : "abar_Culagium.md",
+              "replyToMessage" : false
+            }
+          },
+          {
+            "Mp3File" : {
+              "filepath" : "abar_Yersinia.mp3",
               "replyToMessage" : false
             }
           }
@@ -3744,7 +3829,29 @@
         "triggers" : [
           {
             "StringTextTriggerValue" : "viva il popolo"
-          },
+          }
+        ]
+      }
+    },
+    "reply" : {
+      "MediaReply" : {
+        "mediaFiles" : [
+          {
+            "GifFile" : {
+              "filepath" : "abar_VivaIlPopoloGif.mp4",
+              "replyToMessage" : false
+            }
+          }
+        ],
+        "replyToMessage" : false
+      }
+    },
+    "matcher" : "ContainsOnce"
+  },
+  {
+    "trigger" : {
+      "TextTrigger" : {
+        "triggers" : [
           {
             "RegexTextTriggerValue" : {
               "trigger" : "\\bcomunis",
@@ -3760,6 +3867,30 @@
           {
             "GifFile" : {
               "filepath" : "abar_VivaIlPopoloGif.mp4",
+              "replyToMessage" : false
+            }
+          },
+          {
+            "GifFile" : {
+              "filepath" : "abar_GermaniaPaeseUtileGif.mp4",
+              "replyToMessage" : false
+            }
+          },
+          {
+            "VideoFile" : {
+              "filepath" : "abar_GermaniaPaeseUtile.mp4",
+              "replyToMessage" : false
+            }
+          },
+          {
+            "Mp3File" : {
+              "filepath" : "abar_GermaniaPaeseUtile.mp3",
+              "replyToMessage" : false
+            }
+          },
+          {
+            "MarkdownFile" : {
+              "filepath" : "abar_GermaniaPaeseUtile.md",
               "replyToMessage" : false
             }
           }
@@ -4044,14 +4175,8 @@
       "MediaReply" : {
         "mediaFiles" : [
           {
-            "GifFile" : {
-              "filepath" : "abar_BastaGif.mp4",
-              "replyToMessage" : false
-            }
-          },
-          {
-            "GifFile" : {
-              "filepath" : "abar_OvazioneBastaFinitoGif.mp4",
+            "Mp3File" : {
+              "filepath" : "abar_OvazioneBastaFinito.mp3",
               "replyToMessage" : false
             }
           },
@@ -4062,14 +4187,20 @@
             }
           },
           {
-            "Mp3File" : {
-              "filepath" : "abar_OvazioneBastaFinito.mp3",
+            "MarkdownFile" : {
+              "filepath" : "abar_OvazioneBastaFinito.md",
               "replyToMessage" : false
             }
           },
           {
-            "MarkdownFile" : {
-              "filepath" : "abar_OvazioneBastaFinito.md",
+            "GifFile" : {
+              "filepath" : "abar_OvazioneBastaFinitoGif.mp4",
+              "replyToMessage" : false
+            }
+          },
+          {
+            "GifFile" : {
+              "filepath" : "abar_BastaGif.mp4",
               "replyToMessage" : false
             }
           }
@@ -4691,7 +4822,7 @@
           },
           {
             "MarkdownFile" : {
-              "filepath" : "abar_Bbq.md",
+              "filepath" : "abar_Priori.md",
               "replyToMessage" : false
             }
           },
@@ -4703,7 +4834,7 @@
           },
           {
             "MarkdownFile" : {
-              "filepath" : "abar_Priori.md",
+              "filepath" : "abar_Bbq.md",
               "replyToMessage" : false
             }
           },
@@ -4853,8 +4984,8 @@
       "MediaReply" : {
         "mediaFiles" : [
           {
-            "GifFile" : {
-              "filepath" : "abar_SprangaGif.mp4",
+            "MarkdownFile" : {
+              "filepath" : "abar_Spranga.md",
               "replyToMessage" : false
             }
           },
@@ -4865,20 +4996,20 @@
             }
           },
           {
-            "MarkdownFile" : {
-              "filepath" : "abar_ParoleLongobarde.md",
-              "replyToMessage" : false
-            }
-          },
-          {
             "Mp3File" : {
               "filepath" : "abar_Spranga.mp3",
               "replyToMessage" : false
             }
           },
           {
+            "GifFile" : {
+              "filepath" : "abar_SprangaGif.mp4",
+              "replyToMessage" : false
+            }
+          },
+          {
             "MarkdownFile" : {
-              "filepath" : "abar_Spranga.md",
+              "filepath" : "abar_ParoleLongobarde.md",
               "replyToMessage" : false
             }
           }
@@ -5224,6 +5355,67 @@
       "TextTrigger" : {
         "triggers" : [
           {
+            "StringTextTriggerValue" : "tedeschi"
+          }
+        ]
+      }
+    },
+    "reply" : {
+      "MediaReply" : {
+        "mediaFiles" : [
+          {
+            "VideoFile" : {
+              "filepath" : "abar_Razzista.mp4",
+              "replyToMessage" : false
+            }
+          },
+          {
+            "Mp3File" : {
+              "filepath" : "abar_Razzista.mp3",
+              "replyToMessage" : false
+            }
+          },
+          {
+            "MarkdownFile" : {
+              "filepath" : "abar_Razzista.md",
+              "replyToMessage" : false
+            }
+          },
+          {
+            "GifFile" : {
+              "filepath" : "abar_GermaniaPaeseUtileGif.mp4",
+              "replyToMessage" : false
+            }
+          },
+          {
+            "VideoFile" : {
+              "filepath" : "abar_GermaniaPaeseUtile.mp4",
+              "replyToMessage" : false
+            }
+          },
+          {
+            "Mp3File" : {
+              "filepath" : "abar_GermaniaPaeseUtile.mp3",
+              "replyToMessage" : false
+            }
+          },
+          {
+            "MarkdownFile" : {
+              "filepath" : "abar_GermaniaPaeseUtile.md",
+              "replyToMessage" : false
+            }
+          }
+        ],
+        "replyToMessage" : false
+      }
+    },
+    "matcher" : "ContainsOnce"
+  },
+  {
+    "trigger" : {
+      "TextTrigger" : {
+        "triggers" : [
+          {
             "StringTextTriggerValue" : "uguaglianza"
           },
           {
@@ -5243,9 +5435,6 @@
           },
           {
             "StringTextTriggerValue" : "ariani"
-          },
-          {
-            "StringTextTriggerValue" : "tedeschi"
           },
           {
             "StringTextTriggerValue" : "ubbidire"
@@ -5379,18 +5568,6 @@
       "MediaReply" : {
         "mediaFiles" : [
           {
-            "Mp3File" : {
-              "filepath" : "abar_Assedi.mp3",
-              "replyToMessage" : false
-            }
-          },
-          {
-            "MarkdownFile" : {
-              "filepath" : "abar_Assedi.md",
-              "replyToMessage" : false
-            }
-          },
-          {
             "GifFile" : {
               "filepath" : "abar_ScorrerieSaccheggiGif.mp4",
               "replyToMessage" : false
@@ -5403,14 +5580,26 @@
             }
           },
           {
-            "Mp3File" : {
-              "filepath" : "abar_ScorrerieSaccheggi.mp3",
+            "MarkdownFile" : {
+              "filepath" : "abar_ScorrerieSaccheggi.md",
               "replyToMessage" : false
             }
           },
           {
             "MarkdownFile" : {
-              "filepath" : "abar_ScorrerieSaccheggi.md",
+              "filepath" : "abar_Assedi.md",
+              "replyToMessage" : false
+            }
+          },
+          {
+            "Mp3File" : {
+              "filepath" : "abar_Assedi.mp3",
+              "replyToMessage" : false
+            }
+          },
+          {
+            "Mp3File" : {
+              "filepath" : "abar_ScorrerieSaccheggi.mp3",
               "replyToMessage" : false
             }
           }

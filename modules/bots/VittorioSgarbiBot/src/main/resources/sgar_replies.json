@@ -5,6 +5,55 @@
         "triggers" : [
           {
             "RegexTextTriggerValue" : {
+              "trigger" : "\\bstudia\\b",
+              "regexLength" : 6
+            }
+          },
+          {
+            "StringTextTriggerValue" : "buffone"
+          }
+        ]
+      }
+    },
+    "reply" : {
+      "MediaReply" : {
+        "mediaFiles" : [
+          {
+            "GifFile" : {
+              "filepath" : "sgar_StudiaCapraEBuffoneGif.mp4",
+              "replyToMessage" : false
+            }
+          },
+          {
+            "VideoFile" : {
+              "filepath" : "sgar_StudiaCapraEBuffone.mp4",
+              "replyToMessage" : false
+            }
+          },
+          {
+            "Mp3File" : {
+              "filepath" : "sgar_StudiaCapraEBuffone.mp3",
+              "replyToMessage" : false
+            }
+          },
+          {
+            "MarkdownFile" : {
+              "filepath" : "sgar_StudiaCapraEBuffone.md",
+              "replyToMessage" : false
+            }
+          }
+        ],
+        "replyToMessage" : false
+      }
+    },
+    "matcher" : "ContainsOnce"
+  },
+  {
+    "trigger" : {
+      "TextTrigger" : {
+        "triggers" : [
+          {
+            "RegexTextTriggerValue" : {
               "trigger" : "evita di dire (cazzate|stronzate)",
               "regexLength" : 20
             }
@@ -1207,6 +1256,12 @@
             }
           },
           {
+            "MarkdownFile" : {
+              "filepath" : "sgar_ChiunqueScrivaControDiMe.md",
+              "replyToMessage" : false
+            }
+          },
+          {
             "Mp3File" : {
               "filepath" : "sgar_BugiardoFalsario.mp3",
               "replyToMessage" : false
@@ -1215,12 +1270,6 @@
           {
             "Mp3File" : {
               "filepath" : "sgar_ChiunqueScrivaControDiMe.mp3",
-              "replyToMessage" : false
-            }
-          },
-          {
-            "MarkdownFile" : {
-              "filepath" : "sgar_ChiunqueScrivaControDiMe.md",
               "replyToMessage" : false
             }
           },
@@ -1372,12 +1421,6 @@
             }
           },
           {
-            "VideoFile" : {
-              "filepath" : "sgar_MaiFattoUnCazzoStronzateStudia.mp4",
-              "replyToMessage" : false
-            }
-          },
-          {
             "MarkdownFile" : {
               "filepath" : "sgar_SmettilaDiDireBalle.md",
               "replyToMessage" : false
@@ -1408,6 +1451,18 @@
             }
           },
           {
+            "MarkdownFile" : {
+              "filepath" : "sgar_MaiFattoUnCazzoStronzateStudia.md",
+              "replyToMessage" : false
+            }
+          },
+          {
+            "VideoFile" : {
+              "filepath" : "sgar_MaiFattoUnCazzoStronzateStudia.mp4",
+              "replyToMessage" : false
+            }
+          },
+          {
             "GifFile" : {
               "filepath" : "sgar_SmettilaDiDireBalleGif.mp4",
               "replyToMessage" : false
@@ -1428,12 +1483,6 @@
           {
             "Mp3File" : {
               "filepath" : "sgar_MaiFattoUnCazzoStronzateStudia.mp3",
-              "replyToMessage" : false
-            }
-          },
-          {
-            "MarkdownFile" : {
-              "filepath" : "sgar_MaiFattoUnCazzoStronzateStudia.md",
               "replyToMessage" : false
             }
           },
@@ -1597,26 +1646,8 @@
             }
           },
           {
-            "MarkdownFile" : {
-              "filepath" : "sgar_VaffanculoDeficiente.md",
-              "replyToMessage" : false
-            }
-          },
-          {
             "VideoFile" : {
               "filepath" : "sgar_VaffanculoDeficiente.mp4",
-              "replyToMessage" : false
-            }
-          },
-          {
-            "GifFile" : {
-              "filepath" : "sgar_ScorreggeDelMioCuloGif.mp4",
-              "replyToMessage" : false
-            }
-          },
-          {
-            "Mp3File" : {
-              "filepath" : "sgar_ScorreggeDelMioCulo.mp3",
               "replyToMessage" : false
             }
           },
@@ -1627,8 +1658,26 @@
             }
           },
           {
+            "Mp3File" : {
+              "filepath" : "sgar_ScorreggeDelMioCulo.mp3",
+              "replyToMessage" : false
+            }
+          },
+          {
             "VideoFile" : {
               "filepath" : "sgar_ScorreggeDelMioCulo.mp4",
+              "replyToMessage" : false
+            }
+          },
+          {
+            "GifFile" : {
+              "filepath" : "sgar_ScorreggeDelMioCuloGif.mp4",
+              "replyToMessage" : false
+            }
+          },
+          {
+            "MarkdownFile" : {
+              "filepath" : "sgar_VaffanculoDeficiente.md",
               "replyToMessage" : false
             }
           }
@@ -1765,20 +1814,8 @@
       "MediaReply" : {
         "mediaFiles" : [
           {
-            "GifFile" : {
-              "filepath" : "sgar_NonSeiInGradoRompereIlCazzoBalleGif.mp4",
-              "replyToMessage" : false
-            }
-          },
-          {
             "VideoFile" : {
               "filepath" : "sgar_NonSeiInGradoRompereIlCazzoBalle.mp4",
-              "replyToMessage" : false
-            }
-          },
-          {
-            "Mp3File" : {
-              "filepath" : "sgar_NonSeiInGradoRompereIlCazzoBalle.mp3",
               "replyToMessage" : false
             }
           },
@@ -1801,14 +1838,26 @@
             }
           },
           {
+            "MarkdownFile" : {
+              "filepath" : "sgar_ZuccheVuote.md",
+              "replyToMessage" : false
+            }
+          },
+          {
             "Mp3File" : {
               "filepath" : "sgar_ZuccheVuote.mp3",
               "replyToMessage" : false
             }
           },
           {
-            "MarkdownFile" : {
-              "filepath" : "sgar_ZuccheVuote.md",
+            "Mp3File" : {
+              "filepath" : "sgar_NonSeiInGradoRompereIlCazzoBalle.mp3",
+              "replyToMessage" : false
+            }
+          },
+          {
+            "GifFile" : {
+              "filepath" : "sgar_NonSeiInGradoRompereIlCazzoBalleGif.mp4",
               "replyToMessage" : false
             }
           }
@@ -1878,14 +1927,14 @@
             }
           },
           {
-            "MarkdownFile" : {
-              "filepath" : "sgar_VaffanculoDeficiente.md",
+            "Mp3File" : {
+              "filepath" : "sgar_CinquecentoMila.mp3",
               "replyToMessage" : false
             }
           },
           {
-            "Mp3File" : {
-              "filepath" : "sgar_CinquecentoMila.mp3",
+            "MarkdownFile" : {
+              "filepath" : "sgar_VaffanculoDeficiente.md",
               "replyToMessage" : false
             }
           },
@@ -1945,14 +1994,14 @@
             }
           },
           {
-            "MarkdownFile" : {
-              "filepath" : "sgar_VaffanculoDeficiente.md",
+            "GifFile" : {
+              "filepath" : "sgar_NullitaSpelacchiatoIncapaceGif.mp4",
               "replyToMessage" : false
             }
           },
           {
-            "GifFile" : {
-              "filepath" : "sgar_NullitaSpelacchiatoIncapaceGif.mp4",
+            "MarkdownFile" : {
+              "filepath" : "sgar_VaffanculoDeficiente.md",
               "replyToMessage" : false
             }
           },
@@ -2304,18 +2353,6 @@
           },
           {
             "MarkdownFile" : {
-              "filepath" : "sgar_CafoneComeTiPermetti.md",
-              "replyToMessage" : false
-            }
-          },
-          {
-            "Mp3File" : {
-              "filepath" : "sgar_NoIoTiDenuncio.mp3",
-              "replyToMessage" : false
-            }
-          },
-          {
-            "MarkdownFile" : {
               "filepath" : "sgar_NoIoTiDenuncio.md",
               "replyToMessage" : false
             }
@@ -2333,8 +2370,26 @@
             }
           },
           {
+            "VideoFile" : {
+              "filepath" : "sgar_BarbaraDUrso.mp4",
+              "replyToMessage" : false
+            }
+          },
+          {
+            "GifFile" : {
+              "filepath" : "sgar_CafoneComeTiPermettiGif.mp4",
+              "replyToMessage" : false
+            }
+          },
+          {
+            "Mp3File" : {
+              "filepath" : "sgar_NoIoTiDenuncio.mp3",
+              "replyToMessage" : false
+            }
+          },
+          {
             "MarkdownFile" : {
-              "filepath" : "sgar_BarbaraDUrso.md",
+              "filepath" : "sgar_CafoneComeTiPermetti.md",
               "replyToMessage" : false
             }
           },
@@ -2345,14 +2400,8 @@
             }
           },
           {
-            "VideoFile" : {
-              "filepath" : "sgar_BarbaraDUrso.mp4",
-              "replyToMessage" : false
-            }
-          },
-          {
-            "GifFile" : {
-              "filepath" : "sgar_CafoneComeTiPermettiGif.mp4",
+            "MarkdownFile" : {
+              "filepath" : "sgar_BarbaraDUrso.md",
               "replyToMessage" : false
             }
           },
@@ -2446,14 +2495,14 @@
             }
           },
           {
-            "Mp3File" : {
-              "filepath" : "sgar_RiempiBucoDelCulo.mp3",
+            "MarkdownFile" : {
+              "filepath" : "sgar_RiempiBucoDelCulo.md",
               "replyToMessage" : false
             }
           },
           {
-            "MarkdownFile" : {
-              "filepath" : "sgar_RiempiBucoDelCulo.md",
+            "Mp3File" : {
+              "filepath" : "sgar_RiempiBucoDelCulo.mp3",
               "replyToMessage" : false
             }
           },
@@ -2732,6 +2781,12 @@
             }
           },
           {
+            "MarkdownFile" : {
+              "filepath" : "sgar_CaccioACalciVattene.md",
+              "replyToMessage" : false
+            }
+          },
+          {
             "GifFile" : {
               "filepath" : "sgar_CaccioACalciVatteneGif.mp4",
               "replyToMessage" : false
@@ -2744,26 +2799,20 @@
             }
           },
           {
-            "MarkdownFile" : {
-              "filepath" : "sgar_CaccioACalciVattene.md",
-              "replyToMessage" : false
-            }
-          },
-          {
             "VideoFile" : {
               "filepath" : "sgar_OspiteEducazioneTribunale.mp4",
               "replyToMessage" : false
             }
           },
           {
-            "Mp3File" : {
-              "filepath" : "sgar_OspiteEducazioneTribunale.mp3",
+            "MarkdownFile" : {
+              "filepath" : "sgar_OspiteEducazioneTribunale.md",
               "replyToMessage" : false
             }
           },
           {
-            "MarkdownFile" : {
-              "filepath" : "sgar_OspiteEducazioneTribunale.md",
+            "Mp3File" : {
+              "filepath" : "sgar_OspiteEducazioneTribunale.mp3",
               "replyToMessage" : false
             }
           },
@@ -2817,12 +2866,6 @@
             }
           },
           {
-            "MarkdownFile" : {
-              "filepath" : "sgar_CafoneComeTiPermetti.md",
-              "replyToMessage" : false
-            }
-          },
-          {
             "Mp3File" : {
               "filepath" : "sgar_PagareNessunConto.mp3",
               "replyToMessage" : false
@@ -2830,7 +2873,7 @@
           },
           {
             "MarkdownFile" : {
-              "filepath" : "sgar_PagareNessunConto.md",
+              "filepath" : "sgar_CafoneComeTiPermetti.md",
               "replyToMessage" : false
             }
           },
@@ -2859,20 +2902,8 @@
             }
           },
           {
-            "MarkdownFile" : {
-              "filepath" : "sgar_BarbaraDUrso.md",
-              "replyToMessage" : false
-            }
-          },
-          {
             "Mp3File" : {
               "filepath" : "sgar_CaccioACalciVattene.mp3",
-              "replyToMessage" : false
-            }
-          },
-          {
-            "MarkdownFile" : {
-              "filepath" : "sgar_CaccioACalciVattene.md",
               "replyToMessage" : false
             }
           },
@@ -2883,14 +2914,20 @@
             }
           },
           {
-            "Mp3File" : {
-              "filepath" : "sgar_OspiteEducazioneTribunale.mp3",
+            "MarkdownFile" : {
+              "filepath" : "sgar_OspiteEducazioneTribunale.md",
               "replyToMessage" : false
             }
           },
           {
             "MarkdownFile" : {
-              "filepath" : "sgar_OspiteEducazioneTribunale.md",
+              "filepath" : "sgar_BarbaraDUrso.md",
+              "replyToMessage" : false
+            }
+          },
+          {
+            "Mp3File" : {
+              "filepath" : "sgar_OspiteEducazioneTribunale.mp3",
               "replyToMessage" : false
             }
           },
@@ -2909,6 +2946,18 @@
           {
             "GifFile" : {
               "filepath" : "sgar_CafoneComeTiPermettiGif.mp4",
+              "replyToMessage" : false
+            }
+          },
+          {
+            "MarkdownFile" : {
+              "filepath" : "sgar_PagareNessunConto.md",
+              "replyToMessage" : false
+            }
+          },
+          {
+            "MarkdownFile" : {
+              "filepath" : "sgar_CaccioACalciVattene.md",
               "replyToMessage" : false
             }
           },
@@ -3002,12 +3051,6 @@
       "MediaReply" : {
         "mediaFiles" : [
           {
-            "VideoFile" : {
-              "filepath" : "sgar_MaiFattoUnCazzoStronzateStudia.mp4",
-              "replyToMessage" : false
-            }
-          },
-          {
             "GifFile" : {
               "filepath" : "sgar_MaiFattoUnCazzoStronzateStudiaGif.mp4",
               "replyToMessage" : false
@@ -3016,12 +3059,6 @@
           {
             "Mp3File" : {
               "filepath" : "sgar_MaiLavoratoSuperiore.mp3",
-              "replyToMessage" : false
-            }
-          },
-          {
-            "MarkdownFile" : {
-              "filepath" : "sgar_MaiLavoratoSuperiore.md",
               "replyToMessage" : false
             }
           },
@@ -3040,6 +3077,18 @@
           {
             "MarkdownFile" : {
               "filepath" : "sgar_MaiFattoUnCazzoStronzateStudia.md",
+              "replyToMessage" : false
+            }
+          },
+          {
+            "VideoFile" : {
+              "filepath" : "sgar_MaiFattoUnCazzoStronzateStudia.mp4",
+              "replyToMessage" : false
+            }
+          },
+          {
+            "MarkdownFile" : {
+              "filepath" : "sgar_MaiLavoratoSuperiore.md",
               "replyToMessage" : false
             }
           },
@@ -3069,6 +3118,12 @@
       "MediaReply" : {
         "mediaFiles" : [
           {
+            "MarkdownFile" : {
+              "filepath" : "sgar_FaSchifo.md",
+              "replyToMessage" : false
+            }
+          },
+          {
             "GifFile" : {
               "filepath" : "sgar_VaffanculoDeficienteGif.mp4",
               "replyToMessage" : false
@@ -3087,14 +3142,14 @@
             }
           },
           {
-            "MarkdownFile" : {
-              "filepath" : "sgar_Caravaggio.md",
+            "VideoFile" : {
+              "filepath" : "sgar_BugiardoNoiosoMorteCapra.mp4",
               "replyToMessage" : false
             }
           },
           {
-            "VideoFile" : {
-              "filepath" : "sgar_BugiardoNoiosoMorteCapra.mp4",
+            "MarkdownFile" : {
+              "filepath" : "sgar_VaffanculoDeficiente.md",
               "replyToMessage" : false
             }
           },
@@ -3135,20 +3190,8 @@
             }
           },
           {
-            "MarkdownFile" : {
-              "filepath" : "sgar_FaSchifo.md",
-              "replyToMessage" : false
-            }
-          },
-          {
             "GifFile" : {
               "filepath" : "sgar_IgnoranteGif.mp4",
-              "replyToMessage" : false
-            }
-          },
-          {
-            "GifFile" : {
-              "filepath" : "sgar_IgnoranteComeUnaCapraGif.mp4",
               "replyToMessage" : false
             }
           },
@@ -3165,20 +3208,8 @@
             }
           },
           {
-            "MarkdownFile" : {
-              "filepath" : "sgar_VaffanculoDeficiente.md",
-              "replyToMessage" : false
-            }
-          },
-          {
             "Mp3File" : {
               "filepath" : "sgar_ScarafaggioDiMaio.mp3",
-              "replyToMessage" : false
-            }
-          },
-          {
-            "MarkdownFile" : {
-              "filepath" : "sgar_ScarafaggioDiMaio.md",
               "replyToMessage" : false
             }
           },
@@ -3231,6 +3262,18 @@
             }
           },
           {
+            "MarkdownFile" : {
+              "filepath" : "sgar_NonSaiNullaCapra.md",
+              "replyToMessage" : false
+            }
+          },
+          {
+            "MarkdownFile" : {
+              "filepath" : "sgar_ScarafaggioDiMaio.md",
+              "replyToMessage" : false
+            }
+          },
+          {
             "Mp3File" : {
               "filepath" : "sgar_BugiardoNoiosoMorteCapra.mp3",
               "replyToMessage" : false
@@ -3249,14 +3292,20 @@
             }
           },
           {
+            "GifFile" : {
+              "filepath" : "sgar_BugiardoNoiosoMorteCapraGif.mp4",
+              "replyToMessage" : false
+            }
+          },
+          {
             "MarkdownFile" : {
-              "filepath" : "sgar_NonSaiNullaCapra.md",
+              "filepath" : "sgar_Caravaggio.md",
               "replyToMessage" : false
             }
           },
           {
             "GifFile" : {
-              "filepath" : "sgar_BugiardoNoiosoMorteCapraGif.mp4",
+              "filepath" : "sgar_IgnoranteComeUnaCapraGif.mp4",
               "replyToMessage" : false
             }
           }
@@ -3280,6 +3329,12 @@
       "MediaReply" : {
         "mediaFiles" : [
           {
+            "MarkdownFile" : {
+              "filepath" : "sgar_ScolarettoDiMerda.md",
+              "replyToMessage" : false
+            }
+          },
+          {
             "VideoFile" : {
               "filepath" : "sgar_ScolarettoDiMerda.mp4",
               "replyToMessage" : false
@@ -3292,14 +3347,14 @@
             }
           },
           {
-            "Mp3File" : {
-              "filepath" : "sgar_ScolarettoDiMerda.mp3",
+            "MarkdownFile" : {
+              "filepath" : "sgar_SgarbiVSMughini.md",
               "replyToMessage" : false
             }
           },
           {
-            "MarkdownFile" : {
-              "filepath" : "sgar_ScolarettoDiMerda.md",
+            "Mp3File" : {
+              "filepath" : "sgar_ScolarettoDiMerda.mp3",
               "replyToMessage" : false
             }
           },
@@ -3318,12 +3373,6 @@
           {
             "Mp3File" : {
               "filepath" : "sgar_SgarbiVSMughini.mp3",
-              "replyToMessage" : false
-            }
-          },
-          {
-            "MarkdownFile" : {
-              "filepath" : "sgar_SgarbiVSMughini.md",
               "replyToMessage" : false
             }
           }
@@ -3448,8 +3497,20 @@
       "MediaReply" : {
         "mediaFiles" : [
           {
+            "MarkdownFile" : {
+              "filepath" : "sgar_ScorregginaFritta.md",
+              "replyToMessage" : false
+            }
+          },
+          {
             "GifFile" : {
               "filepath" : "sgar_ScorreggeDelMioCuloGif.mp4",
+              "replyToMessage" : false
+            }
+          },
+          {
+            "MarkdownFile" : {
+              "filepath" : "sgar_ScorreggeDelMioCulo.md",
               "replyToMessage" : false
             }
           },
@@ -3478,20 +3539,8 @@
             }
           },
           {
-            "MarkdownFile" : {
-              "filepath" : "sgar_ScorregginaFritta.md",
-              "replyToMessage" : false
-            }
-          },
-          {
             "Mp3File" : {
               "filepath" : "sgar_ScorreggeDelMioCulo.mp3",
-              "replyToMessage" : false
-            }
-          },
-          {
-            "MarkdownFile" : {
-              "filepath" : "sgar_ScorreggeDelMioCulo.md",
               "replyToMessage" : false
             }
           }
@@ -3573,26 +3622,8 @@
             }
           },
           {
-            "MarkdownFile" : {
-              "filepath" : "sgar_DelleCopie.md",
-              "replyToMessage" : false
-            }
-          },
-          {
-            "VideoFile" : {
-              "filepath" : "sgar_DelleCopie.mp4",
-              "replyToMessage" : false
-            }
-          },
-          {
             "Mp3File" : {
               "filepath" : "sgar_BirilliDiMerda.mp3",
-              "replyToMessage" : false
-            }
-          },
-          {
-            "MarkdownFile" : {
-              "filepath" : "sgar_BirilliDiMerda.md",
               "replyToMessage" : false
             }
           },
@@ -3615,18 +3646,6 @@
             }
           },
           {
-            "MarkdownFile" : {
-              "filepath" : "sgar_Docufilm.md",
-              "replyToMessage" : false
-            }
-          },
-          {
-            "VideoFile" : {
-              "filepath" : "sgar_BirilliDiMerda.mp4",
-              "replyToMessage" : false
-            }
-          },
-          {
             "GifFile" : {
               "filepath" : "sgar_RiempiBucoDelCuloGif.mp4",
               "replyToMessage" : false
@@ -3639,20 +3658,50 @@
             }
           },
           {
-            "Mp3File" : {
-              "filepath" : "sgar_RiempiBucoDelCulo.mp3",
-              "replyToMessage" : false
-            }
-          },
-          {
             "MarkdownFile" : {
               "filepath" : "sgar_RiempiBucoDelCulo.md",
               "replyToMessage" : false
             }
           },
           {
+            "VideoFile" : {
+              "filepath" : "sgar_DelleCopie.mp4",
+              "replyToMessage" : false
+            }
+          },
+          {
+            "Mp3File" : {
+              "filepath" : "sgar_RiempiBucoDelCulo.mp3",
+              "replyToMessage" : false
+            }
+          },
+          {
             "GifFile" : {
               "filepath" : "sgar_DelleCopieGif.mp4",
+              "replyToMessage" : false
+            }
+          },
+          {
+            "MarkdownFile" : {
+              "filepath" : "sgar_DelleCopie.md",
+              "replyToMessage" : false
+            }
+          },
+          {
+            "MarkdownFile" : {
+              "filepath" : "sgar_Docufilm.md",
+              "replyToMessage" : false
+            }
+          },
+          {
+            "VideoFile" : {
+              "filepath" : "sgar_BirilliDiMerda.mp4",
+              "replyToMessage" : false
+            }
+          },
+          {
+            "MarkdownFile" : {
+              "filepath" : "sgar_BirilliDiMerda.md",
               "replyToMessage" : false
             }
           }
@@ -3749,14 +3798,14 @@
             }
           },
           {
-            "Mp3File" : {
-              "filepath" : "sgar_BirilliDiMerda.mp3",
+            "MarkdownFile" : {
+              "filepath" : "sgar_Docufilm.md",
               "replyToMessage" : false
             }
           },
           {
-            "MarkdownFile" : {
-              "filepath" : "sgar_BirilliDiMerda.md",
+            "Mp3File" : {
+              "filepath" : "sgar_BirilliDiMerda.mp3",
               "replyToMessage" : false
             }
           },
@@ -3779,12 +3828,6 @@
             }
           },
           {
-            "MarkdownFile" : {
-              "filepath" : "sgar_Docufilm.md",
-              "replyToMessage" : false
-            }
-          },
-          {
             "VideoFile" : {
               "filepath" : "sgar_BastaDimenticareNome.mp4",
               "replyToMessage" : false
@@ -3793,6 +3836,12 @@
           {
             "VideoFile" : {
               "filepath" : "sgar_BirilliDiMerda.mp4",
+              "replyToMessage" : false
+            }
+          },
+          {
+            "MarkdownFile" : {
+              "filepath" : "sgar_BirilliDiMerda.md",
               "replyToMessage" : false
             }
           },
@@ -3902,13 +3951,7 @@
           },
           {
             "MarkdownFile" : {
-              "filepath" : "sgar_VaffanculoDeficiente.md",
-              "replyToMessage" : false
-            }
-          },
-          {
-            "VideoFile" : {
-              "filepath" : "sgar_MaiFattoUnCazzoStronzateStudia.mp4",
+              "filepath" : "sgar_RiempiBucoDelCulo.md",
               "replyToMessage" : false
             }
           },
@@ -3925,12 +3968,6 @@
             }
           },
           {
-            "MarkdownFile" : {
-              "filepath" : "sgar_RiempiBucoDelCulo.md",
-              "replyToMessage" : false
-            }
-          },
-          {
             "VideoFile" : {
               "filepath" : "sgar_RidicoloBalbettante.mp4",
               "replyToMessage" : false
@@ -3939,6 +3976,12 @@
           {
             "GifFile" : {
               "filepath" : "sgar_MaiFattoUnCazzoStronzateStudiaGif.mp4",
+              "replyToMessage" : false
+            }
+          },
+          {
+            "MarkdownFile" : {
+              "filepath" : "sgar_VaffanculoDeficiente.md",
               "replyToMessage" : false
             }
           },
@@ -3992,6 +4035,18 @@
           },
           {
             "MarkdownFile" : {
+              "filepath" : "sgar_MaiFattoUnCazzoStronzateStudia.md",
+              "replyToMessage" : false
+            }
+          },
+          {
+            "VideoFile" : {
+              "filepath" : "sgar_MaiFattoUnCazzoStronzateStudia.mp4",
+              "replyToMessage" : false
+            }
+          },
+          {
+            "MarkdownFile" : {
               "filepath" : "sgar_RidicoloBalbettante.md",
               "replyToMessage" : false
             }
@@ -3999,12 +4054,6 @@
           {
             "Mp3File" : {
               "filepath" : "sgar_MaiFattoUnCazzoStronzateStudia.mp3",
-              "replyToMessage" : false
-            }
-          },
-          {
-            "MarkdownFile" : {
-              "filepath" : "sgar_MaiFattoUnCazzoStronzateStudia.md",
               "replyToMessage" : false
             }
           }
@@ -4225,12 +4274,6 @@
           },
           {
             "MarkdownFile" : {
-              "filepath" : "sgar_CapraParlandoDiTe.md",
-              "replyToMessage" : false
-            }
-          },
-          {
-            "MarkdownFile" : {
               "filepath" : "sgar_BugiardoNoiosoMorteCapra.md",
               "replyToMessage" : false
             }
@@ -4238,6 +4281,12 @@
           {
             "VideoFile" : {
               "filepath" : "sgar_NonSaiNullaCapra.mp4",
+              "replyToMessage" : false
+            }
+          },
+          {
+            "MarkdownFile" : {
+              "filepath" : "sgar_CapraParlandoDiTe.md",
               "replyToMessage" : false
             }
           },
@@ -4272,6 +4321,12 @@
             }
           },
           {
+            "MarkdownFile" : {
+              "filepath" : "sgar_NonSaiNullaCapra.md",
+              "replyToMessage" : false
+            }
+          },
+          {
             "VideoFile" : {
               "filepath" : "sgar_CapraParlandoDiTe.mp4",
               "replyToMessage" : false
@@ -4302,14 +4357,32 @@
             }
           },
           {
-            "MarkdownFile" : {
-              "filepath" : "sgar_NonSaiNullaCapra.md",
+            "GifFile" : {
+              "filepath" : "sgar_BugiardoNoiosoMorteCapraGif.mp4",
               "replyToMessage" : false
             }
           },
           {
             "GifFile" : {
-              "filepath" : "sgar_BugiardoNoiosoMorteCapraGif.mp4",
+              "filepath" : "sgar_StudiaCapraEBuffoneGif.mp4",
+              "replyToMessage" : false
+            }
+          },
+          {
+            "VideoFile" : {
+              "filepath" : "sgar_StudiaCapraEBuffone.mp4",
+              "replyToMessage" : false
+            }
+          },
+          {
+            "Mp3File" : {
+              "filepath" : "sgar_StudiaCapraEBuffone.mp3",
+              "replyToMessage" : false
+            }
+          },
+          {
+            "MarkdownFile" : {
+              "filepath" : "sgar_StudiaCapraEBuffone.md",
               "replyToMessage" : false
             }
           }
@@ -4391,26 +4464,20 @@
             }
           },
           {
-            "MarkdownFile" : {
-              "filepath" : "sgar_SpremuteTerrorista.md",
-              "replyToMessage" : false
-            }
-          },
-          {
             "VideoFile" : {
               "filepath" : "sgar_FioreAllOcchiello.mp4",
               "replyToMessage" : false
             }
           },
           {
-            "GifFile" : {
-              "filepath" : "sgar_FioreAllOcchielloGif.mp4",
+            "MarkdownFile" : {
+              "filepath" : "sgar_FioreAllOcchiello.md",
               "replyToMessage" : false
             }
           },
           {
-            "VideoFile" : {
-              "filepath" : "sgar_SpremuteTerrorista.mp4",
+            "GifFile" : {
+              "filepath" : "sgar_FioreAllOcchielloGif.mp4",
               "replyToMessage" : false
             }
           },
@@ -4427,8 +4494,14 @@
             }
           },
           {
+            "VideoFile" : {
+              "filepath" : "sgar_SpremuteTerrorista.mp4",
+              "replyToMessage" : false
+            }
+          },
+          {
             "MarkdownFile" : {
-              "filepath" : "sgar_FioreAllOcchiello.md",
+              "filepath" : "sgar_SpremuteTerrorista.md",
               "replyToMessage" : false
             }
           }
@@ -4565,12 +4638,6 @@
             }
           },
           {
-            "MarkdownFile" : {
-              "filepath" : "sgar_SpremuteTerrorista.md",
-              "replyToMessage" : false
-            }
-          },
-          {
             "GifFile" : {
               "filepath" : "sgar_SonoUnTerroristaCocaColaGif.mp4",
               "replyToMessage" : false
@@ -4589,8 +4656,8 @@
             }
           },
           {
-            "VideoFile" : {
-              "filepath" : "sgar_SpremuteTerrorista.mp4",
+            "MarkdownFile" : {
+              "filepath" : "sgar_SonoUnTerroristaCocaCola.md",
               "replyToMessage" : false
             }
           },
@@ -4601,8 +4668,14 @@
             }
           },
           {
+            "VideoFile" : {
+              "filepath" : "sgar_SpremuteTerrorista.mp4",
+              "replyToMessage" : false
+            }
+          },
+          {
             "MarkdownFile" : {
-              "filepath" : "sgar_SonoUnTerroristaCocaCola.md",
+              "filepath" : "sgar_SpremuteTerrorista.md",
               "replyToMessage" : false
             }
           }
@@ -4632,12 +4705,6 @@
             }
           },
           {
-            "MarkdownFile" : {
-              "filepath" : "sgar_SpremuteTerrorista.md",
-              "replyToMessage" : false
-            }
-          },
-          {
             "GifFile" : {
               "filepath" : "sgar_SonoUnTerroristaCocaColaGif.mp4",
               "replyToMessage" : false
@@ -4650,8 +4717,26 @@
             }
           },
           {
+            "MarkdownFile" : {
+              "filepath" : "sgar_SonoUnTerrorista.md",
+              "replyToMessage" : false
+            }
+          },
+          {
             "VideoFile" : {
               "filepath" : "sgar_SonoUnTerrorista2.mp4",
+              "replyToMessage" : false
+            }
+          },
+          {
+            "MarkdownFile" : {
+              "filepath" : "sgar_SonoUnTerrorista2.md",
+              "replyToMessage" : false
+            }
+          },
+          {
+            "MarkdownFile" : {
+              "filepath" : "sgar_SonoUnTerroristaCocaCola.md",
               "replyToMessage" : false
             }
           },
@@ -4670,12 +4755,6 @@
           {
             "Mp3File" : {
               "filepath" : "sgar_SonoUnTerroristaCocaCola.mp3",
-              "replyToMessage" : false
-            }
-          },
-          {
-            "MarkdownFile" : {
-              "filepath" : "sgar_SonoUnTerroristaCocaCola.md",
               "replyToMessage" : false
             }
           },
@@ -4705,19 +4784,13 @@
           },
           {
             "MarkdownFile" : {
-              "filepath" : "sgar_SonoUnTerrorista.md",
+              "filepath" : "sgar_SpremuteTerrorista.md",
               "replyToMessage" : false
             }
           },
           {
             "GifFile" : {
               "filepath" : "sgar_SonoUnTerroristaGif.mp4",
-              "replyToMessage" : false
-            }
-          },
-          {
-            "MarkdownFile" : {
-              "filepath" : "sgar_SonoUnTerrorista2.md",
               "replyToMessage" : false
             }
           }
@@ -4802,14 +4875,20 @@
             }
           },
           {
-            "Mp3File" : {
-              "filepath" : "sgar_ChiunqueScrivaControDiMe.mp3",
+            "MarkdownFile" : {
+              "filepath" : "sgar_SgarbiVSMughini.md",
               "replyToMessage" : false
             }
           },
           {
             "MarkdownFile" : {
               "filepath" : "sgar_ChiunqueScrivaControDiMe.md",
+              "replyToMessage" : false
+            }
+          },
+          {
+            "Mp3File" : {
+              "filepath" : "sgar_ChiunqueScrivaControDiMe.mp3",
               "replyToMessage" : false
             }
           },
@@ -4822,12 +4901,6 @@
           {
             "Mp3File" : {
               "filepath" : "sgar_SgarbiVSMughini.mp3",
-              "replyToMessage" : false
-            }
-          },
-          {
-            "MarkdownFile" : {
-              "filepath" : "sgar_SgarbiVSMughini.md",
               "replyToMessage" : false
             }
           }
@@ -5251,14 +5324,14 @@
             }
           },
           {
-            "Mp3File" : {
-              "filepath" : "sgar_NoIoTiDenuncio.mp3",
+            "MarkdownFile" : {
+              "filepath" : "sgar_NoIoTiDenuncio.md",
               "replyToMessage" : false
             }
           },
           {
-            "MarkdownFile" : {
-              "filepath" : "sgar_NoIoTiDenuncio.md",
+            "Mp3File" : {
+              "filepath" : "sgar_NoIoTiDenuncio.mp3",
               "replyToMessage" : false
             }
           },
@@ -5276,12 +5349,6 @@
           },
           {
             "GifFile" : {
-              "filepath" : "sgar_NoIoTiDenuncioGif.mp4",
-              "replyToMessage" : false
-            }
-          },
-          {
-            "GifFile" : {
               "filepath" : "sgar_CaccioACalciVatteneGif.mp4",
               "replyToMessage" : false
             }
@@ -5294,7 +5361,7 @@
           },
           {
             "MarkdownFile" : {
-              "filepath" : "sgar_CaccioACalciVattene.md",
+              "filepath" : "sgar_SchiumaDaBarbaCatullo.md",
               "replyToMessage" : false
             }
           },
@@ -5323,6 +5390,18 @@
             }
           },
           {
+            "MarkdownFile" : {
+              "filepath" : "sgar_CaccioACalciVattene.md",
+              "replyToMessage" : false
+            }
+          },
+          {
+            "GifFile" : {
+              "filepath" : "sgar_NoIoTiDenuncioGif.mp4",
+              "replyToMessage" : false
+            }
+          },
+          {
             "GifFile" : {
               "filepath" : "sgar_SchiumaDaBarbaCatulloGif.mp4",
               "replyToMessage" : false
@@ -5331,12 +5410,6 @@
           {
             "Mp3File" : {
               "filepath" : "sgar_SchiumaDaBarbaCatullo.mp3",
-              "replyToMessage" : false
-            }
-          },
-          {
-            "MarkdownFile" : {
-              "filepath" : "sgar_SchiumaDaBarbaCatullo.md",
               "replyToMessage" : false
             }
           }
@@ -5433,14 +5506,14 @@
             }
           },
           {
-            "MarkdownFile" : {
-              "filepath" : "sgar_PagareNessunConto.md",
+            "VideoFile" : {
+              "filepath" : "sgar_PagareNessunConto.mp4",
               "replyToMessage" : false
             }
           },
           {
-            "VideoFile" : {
-              "filepath" : "sgar_PagareNessunConto.mp4",
+            "MarkdownFile" : {
+              "filepath" : "sgar_PagareNessunConto.md",
               "replyToMessage" : false
             }
           },
@@ -5453,6 +5526,12 @@
           {
             "GifFile" : {
               "filepath" : "sgar_TesteDiCazzo2Gif.mp4",
+              "replyToMessage" : false
+            }
+          },
+          {
+            "MarkdownFile" : {
+              "filepath" : "sgar_TesteDiCazzo.md",
               "replyToMessage" : false
             }
           },
@@ -5471,12 +5550,6 @@
           {
             "Mp3File" : {
               "filepath" : "sgar_TesteDiCazzo2.mp3",
-              "replyToMessage" : false
-            }
-          },
-          {
-            "MarkdownFile" : {
-              "filepath" : "sgar_TesteDiCazzo.md",
               "replyToMessage" : false
             }
           }
@@ -5626,7 +5699,7 @@
           },
           {
             "MarkdownFile" : {
-              "filepath" : "sgar_LadriSchiumaDaBarba.md",
+              "filepath" : "sgar_SchiumaDaBarbaCatullo.md",
               "replyToMessage" : false
             }
           },
@@ -5643,6 +5716,12 @@
             }
           },
           {
+            "MarkdownFile" : {
+              "filepath" : "sgar_LadriSchiumaDaBarba.md",
+              "replyToMessage" : false
+            }
+          },
+          {
             "GifFile" : {
               "filepath" : "sgar_SchiumaDaBarbaCatulloGif.mp4",
               "replyToMessage" : false
@@ -5651,12 +5730,6 @@
           {
             "Mp3File" : {
               "filepath" : "sgar_SchiumaDaBarbaCatullo.mp3",
-              "replyToMessage" : false
-            }
-          },
-          {
-            "MarkdownFile" : {
-              "filepath" : "sgar_SchiumaDaBarbaCatullo.md",
               "replyToMessage" : false
             }
           }
@@ -5786,14 +5859,14 @@
             }
           },
           {
-            "Mp3File" : {
-              "filepath" : "sgar_AzioneGiudiziariaLadri.mp3",
+            "MarkdownFile" : {
+              "filepath" : "sgar_AzioneGiudiziariaLadri.md",
               "replyToMessage" : false
             }
           },
           {
-            "MarkdownFile" : {
-              "filepath" : "sgar_AzioneGiudiziariaLadri.md",
+            "Mp3File" : {
+              "filepath" : "sgar_AzioneGiudiziariaLadri.mp3",
               "replyToMessage" : false
             }
           }
